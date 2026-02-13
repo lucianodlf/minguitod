@@ -43,9 +43,16 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     const settings = await getSettings();
     if (settings) {
       set({ settings });
+      // Apply theme on load
+      if (settings.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
     } else {
       // Save default settings if none exist
       await saveSettings(DEFAULT_SETTINGS);
+      set({ settings: DEFAULT_SETTINGS });
     }
   },
 
@@ -76,6 +83,15 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     const settings = { ...get().settings, ...newSettings };
     await saveSettings(settings);
     set({ settings });
+    
+    // Apply theme immediately if it changed
+    if (newSettings.theme) {
+      if (newSettings.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
   },
 
   // Search actions

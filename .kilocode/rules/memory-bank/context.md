@@ -1,87 +1,94 @@
-# Active Context: Next.js Starter Template
+# Active Context: Notes App with Markdown Editor
 
 ## Current State
 
-**Template Status**: ✅ Ready for development
+**App Status**: ✅ Fully functional notes application
 
-The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
+The app is a complete notes application with Markdown editing, fuzzy search, and local persistence via IndexedDB. Fully client-side ('use client').
 
 ## Recently Completed
 
 - [x] Base Next.js 16 setup with App Router
 - [x] TypeScript configuration with strict mode
-- [x] Tailwind CSS 4 integration
+- [x] Tailwind CSS 4 integration with dark mode
 - [x] ESLint configuration
 - [x] Memory bank documentation
 - [x] Recipe system for common features
+- [x] Notes CRUD with IndexedDB persistence
+- [x] Fuzzy search with fuse.js
+- [x] Markdown editor with CodeMirror 6
+- [x] **Improved CodeMirror editor**: line numbers, dark theme, GFM support
+- [x] **Replaced markdown-it with react-markdown**: better security, GFM, syntax highlighting
+- [x] **Fixed dark/light theme toggle**: now applies theme immediately
+- [x] **Improved editor UI**: rounded corners, better colors, backdrop blur
 
 ## Current Structure
 
 | File/Directory | Purpose | Status |
 |----------------|---------|--------|
-| `src/app/page.tsx` | Home page | ✅ Ready |
+| `src/app/page.tsx` | Home page with notes list | ✅ Ready |
 | `src/app/layout.tsx` | Root layout | ✅ Ready |
-| `src/app/globals.css` | Global styles | ✅ Ready |
-| `.kilocode/` | AI context & recipes | ✅ Ready |
+| `src/app/globals.css` | Global styles + CodeMirror theme | ✅ Ready |
+| `src/app/settings/page.tsx` | Settings page | ✅ Ready |
+| `src/components/NoteEditor.tsx` | CodeMirror editor modal | ✅ Improved |
+| `src/components/NoteCard.tsx` | Note card display | ✅ Ready |
+| `src/components/SearchModal.tsx` | Fuzzy search modal | ✅ Ready |
+| `src/lib/store.ts` | Zustand state management | ✅ Fixed |
+| `src/lib/db.ts` | IndexedDB operations | ✅ Ready |
+| `src/lib/markdown.ts` | Markdown utilities | ✅ Ready |
+| `src/lib/search.ts` | Fuzzy search logic | ✅ Ready |
+| `src/lib/types.ts` | Core types (Note, AppSettings) | ✅ Ready |
 
-## Current Focus
+## Key Dependencies
 
-The template is ready. Next steps depend on user requirements:
+### Editor & Markdown
+- **@codemirror/view** - Editor view
+- **@codemirror/state** - Editor state
+- **@codemirror/lang-markdown** - Markdown language support
+- **@codemirror/language-data** - Code block syntax highlighting
+- **@codemirror/commands** - Editor commands (undo, redo)
+- **@codemirror/language** - Syntax highlighting
+- **react-markdown** - Markdown rendering (replaced markdown-it)
+- **remark-gfm** - GitHub Flavored Markdown support
+- **rehype-highlight** - Code syntax highlighting in preview
+- **highlight.js** - Syntax highlighting themes
 
-1. What type of application to build
-2. What features are needed
-3. Design/branding preferences
+### State & Storage
+- **zustand** - State management
+- **idb** - IndexedDB wrapper
+- **fuse.js** - Fuzzy search
 
-## Quick Start Guide
+## Theme System
 
-### To add a new page:
+The app supports dark/light themes:
+- Theme stored in IndexedDB via `AppSettings.theme`
+- Applied by adding/removing `dark` class on `document.documentElement`
+- Theme changes apply immediately via `updateSettings()` in store
+- CodeMirror editor has custom dark/light themes that sync with app theme
 
-Create a file at `src/app/[route]/page.tsx`:
-```tsx
-export default function NewPage() {
-  return <div>New page content</div>;
-}
-```
+## Editor Features
 
-### To add components:
+### CodeMirror Configuration
+- Line numbers enabled
+- Active line highlighting
+- Bracket matching
+- GitHub Flavored Markdown support
+- Code block syntax highlighting
+- Tab key indentation (2 spaces)
+- Custom dark/light themes
 
-Create `src/components/` directory and add components:
-```tsx
-// src/components/ui/Button.tsx
-export function Button({ children }: { children: React.ReactNode }) {
-  return <button className="px-4 py-2 bg-blue-600 text-white rounded">{children}</button>;
-}
-```
-
-### To add a database:
-
-Follow `.kilocode/recipes/add-database.md`
-
-### To add API routes:
-
-Create `src/app/api/[route]/route.ts`:
-```tsx
-import { NextResponse } from "next/server";
-
-export async function GET() {
-  return NextResponse.json({ message: "Hello" });
-}
-```
-
-## Available Recipes
-
-| Recipe | File | Use Case |
-|--------|------|----------|
-| Add Database | `.kilocode/recipes/add-database.md` | Data persistence with Drizzle + SQLite |
-
-## Pending Improvements
-
-- [ ] Add more recipes (auth, email, etc.)
-- [ ] Add example components
-- [ ] Add testing setup recipe
+### Preview (react-markdown)
+- GFM support (tables, task lists, strikethrough)
+- Syntax highlighting for code blocks
+- Custom styled components
+- Responsive tables
 
 ## Session History
 
 | Date | Changes |
 |------|---------|
 | Initial | Template created with base setup |
+| 2026-02-13 | Improved CodeMirror with line numbers, dark theme, GFM |
+| 2026-02-13 | Replaced markdown-it with react-markdown for better security |
+| 2026-02-13 | Fixed dark/light theme toggle not applying correctly |
+| 2026-02-13 | Improved editor UI with rounded corners, better colors |
