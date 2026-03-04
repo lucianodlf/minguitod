@@ -8,7 +8,9 @@
 
 Aplicación web para tomar notas en Markdown con búsqueda inteligente y guardado automático. Construida con Next.js 16, React 19, CodeMirror 6 y Tailwind CSS 4.
 
-(Poyecto para explorar mas programacion con agentas IA....)
+(Proyecto para explorar programación con agentes IA)
+
+**[→ Demo en vivo](https://notesmd-navy.vercel.app)**
 ---
 
 ## Características
