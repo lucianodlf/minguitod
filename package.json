@@ -24,6 +24,7 @@
     "@codemirror/language-data": "^6.5.2",
     "@codemirror/state": "^6.5.4",
     "@codemirror/view": "^6.39.12",
+    "@lezer/highlight": "^1.2.3",
     "fuse.js": "^7.1.0",
     "idb": "^8.0.3",
     "markdown-it": "^14.1.0",
