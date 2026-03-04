@@ -43,16 +43,19 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     const settings = await getSettings();
     if (settings) {
       set({ settings });
-      // Apply theme on load
+      // Apply theme on load and sync to localStorage for FOUC prevention
       if (settings.theme === 'dark') {
         document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
       } else {
         document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
       }
     } else {
       // Save default settings if none exist
       await saveSettings(DEFAULT_SETTINGS);
       set({ settings: DEFAULT_SETTINGS });
+      localStorage.setItem('theme', DEFAULT_SETTINGS.theme);
     }
   },
 
@@ -84,13 +87,14 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     await saveSettings(settings);
     set({ settings });
     
-    // Apply theme immediately if it changed
+    // Apply theme immediately if it changed, sync to localStorage
     if (newSettings.theme) {
       if (newSettings.theme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
       }
+      localStorage.setItem('theme', newSettings.theme);
     }
   },
 

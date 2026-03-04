@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **IndexedDB corrompida en primer uso**: el script de pre-init en `layout.tsx` llamaba a `indexedDB.open()` sin `onupgradeneeded`, lo que creaba la DB en v1 sin los object stores (`notes`, `settings`). Reemplazado por `localStorage` (patrón estándar para dark mode pre-init en Next.js)
+- **Sincronización de tema**: `store.ts` ahora sincroniza el tema en `localStorage` al cargar y al cambiar, para que el script de pre-init siempre tenga el valor correcto
+
 ### Added
 
 - **CI workflow** (`ci.yml`): GitHub Actions pipeline que valida lint, typecheck, tests y build en PRs y pushes a `main`

@@ -14,27 +14,10 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        {/* Pre-inicializar tema antes del render para evitar flash */}
+        {/* Pre-inicializar tema desde localStorage para evitar flash (FOUC) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var db = indexedDB.open('notes-app-db', 1);
-                  db.onsuccess = function(e) {
-                    var database = e.target.result;
-                    if (!database.objectStoreNames.contains('settings')) return;
-                    var tx = database.transaction('settings', 'readonly');
-                    var req = tx.objectStore('settings').get('app-settings');
-                    req.onsuccess = function(e) {
-                      if (e.target.result && e.target.result.theme === 'dark') {
-                        document.documentElement.classList.add('dark');
-                      }
-                    };
-                  };
-                } catch(e) {}
-              })();
-            `,
+            __html: `(function(){try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}})();`,
           }}
         />
       </head>
