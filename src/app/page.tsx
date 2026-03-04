@@ -18,16 +18,6 @@ export default function Home() {
     loadSettings();
   }, [loadNotes, loadSettings]);
 
-  // Apply theme from settings
-  useEffect(() => {
-    const isDark = settings.theme === 'dark';
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [settings.theme]);
-
   const isDarkMode = settings.theme === 'dark';
 
   useEffect(() => {

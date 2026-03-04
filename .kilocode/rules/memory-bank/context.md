@@ -1,94 +1,66 @@
-# Active Context: Notes App with Markdown Editor
+# Active Context: NotesMD
 
 ## Current State
 
-**App Status**: ✅ Fully functional notes application
+**App Status:** ✅ Fully functional notes application — stack alineado y limpio.
 
-The app is a complete notes application with Markdown editing, fuzzy search, and local persistence via IndexedDB. Fully client-side ('use client').
+Aplicación de notas con edición Markdown, búsqueda fuzzy y persistencia local via IndexedDB. Totalmente client-side (`'use client'`).
 
-## Recently Completed
+---
 
-- [x] Base Next.js 16 setup with App Router
-- [x] TypeScript configuration with strict mode
-- [x] Tailwind CSS 4 integration with dark mode
-- [x] ESLint configuration
-- [x] Memory bank documentation
-- [x] Recipe system for common features
-- [x] Notes CRUD with IndexedDB persistence
-- [x] Fuzzy search with fuse.js
-- [x] Markdown editor with CodeMirror 6
-- [x] **Improved CodeMirror editor**: line numbers, dark theme, GFM support
-- [x] **Replaced markdown-it with react-markdown**: better security, GFM, syntax highlighting
-- [x] **Fixed dark/light theme toggle**: now applies theme immediately
-- [x] **Improved editor UI**: rounded corners, better colors, backdrop blur
+## Stack
 
-## Current Structure
+| Capa | Tecnología | Versión |
+|---|---|---|
+| Runtime | Node.js + pnpm | v22.13.0 / pnpm v10+ |
+| Framework | Next.js + React + TypeScript | 16.x / 19.x / 5.9.x |
+| Estado | Zustand | v5.0.11 |
+| Markdown | markdown-it (único parser) | ^14.1.0 |
+| Búsqueda | Fuse.js (fuzzy, con pesos) | ^7.1.0 |
+| Persistencia | IndexedDB via `idb` (DB: `notes-app-db`) | ^8.0.3 |
+| Editor | CodeMirror 6 | ^6.x |
+| CSS | Tailwind CSS 4 + @tailwindcss/typography | ^4.x |
+| Tests | Jest + Testing Library | 29.x / 16.x |
 
-| File/Directory | Purpose | Status |
-|----------------|---------|--------|
-| `src/app/page.tsx` | Home page with notes list | ✅ Ready |
-| `src/app/layout.tsx` | Root layout | ✅ Ready |
-| `src/app/globals.css` | Global styles + CodeMirror theme | ✅ Ready |
-| `src/app/settings/page.tsx` | Settings page | ✅ Ready |
-| `src/components/NoteEditor.tsx` | CodeMirror editor modal | ✅ Improved |
-| `src/components/NoteCard.tsx` | Note card display | ✅ Ready |
-| `src/components/SearchModal.tsx` | Fuzzy search modal | ✅ Ready |
-| `src/lib/store.ts` | Zustand state management | ✅ Fixed |
-| `src/lib/db.ts` | IndexedDB operations | ✅ Ready |
-| `src/lib/markdown.ts` | Markdown utilities | ✅ Ready |
-| `src/lib/search.ts` | Fuzzy search logic | ✅ Ready |
-| `src/lib/types.ts` | Core types (Note, AppSettings) | ✅ Ready |
+---
 
-## Key Dependencies
+## Decisiones Técnicas Clave
 
-### Editor & Markdown
-- **@codemirror/view** - Editor view
-- **@codemirror/state** - Editor state
-- **@codemirror/lang-markdown** - Markdown language support
-- **@codemirror/language-data** - Code block syntax highlighting
-- **@codemirror/commands** - Editor commands (undo, redo)
-- **@codemirror/language** - Syntax highlighting
-- **react-markdown** - Markdown rendering (replaced markdown-it)
-- **remark-gfm** - GitHub Flavored Markdown support
-- **rehype-highlight** - Code syntax highlighting in preview
-- **highlight.js** - Syntax highlighting themes
+- **Markdown:** `markdown-it` es el único parser. `html: false` como medida de seguridad XSS. No se usa DOMPurify en esta etapa.
+- **Sanitización:** Al mantener `html: false`, el HTML crudo nunca llega al DOM. Evaluar DOMPurify si en el futuro se requiere `html: true`.
+- **Package manager:** pnpm (migrado desde npm). Lockfile: `pnpm-lock.yaml`.
+- **Tests:** Jest con `next/jest` (transform automático). Config en `jest.config.js` + `jest.setup.ts`.
+- **Documentación:** `docs/` contiene investigación y roadmap. `docs/ROADMAP.md` es el registro de mejoras futuras.
 
-### State & Storage
-- **zustand** - State management
-- **idb** - IndexedDB wrapper
-- **fuse.js** - Fuzzy search
+---
 
-## Theme System
+## Estructura de Archivos
 
-The app supports dark/light themes:
-- Theme stored in IndexedDB via `AppSettings.theme`
-- Applied by adding/removing `dark` class on `document.documentElement`
-- Theme changes apply immediately via `updateSettings()` in store
-- CodeMirror editor has custom dark/light themes that sync with app theme
+| Archivo/Directorio | Propósito |
+|---|---|
+| `src/app/page.tsx` | Home — lista de notas |
+| `src/app/layout.tsx` | Root layout |
+| `src/app/globals.css` | Estilos globales + CodeMirror + scrollbar |
+| `src/app/settings/page.tsx` | Página de configuración |
+| `src/components/NoteEditor.tsx` | Editor CodeMirror + preview via markdown-it |
+| `src/components/NoteCard.tsx` | Tarjeta de nota |
+| `src/components/SearchModal.tsx` | Modal de búsqueda fuzzy |
+| `src/lib/store.ts` | Zustand store (notas + settings + search) |
+| `src/lib/db.ts` | CRUD IndexedDB |
+| `src/lib/markdown.ts` | `renderMarkdown()` + `generateNotePreview()` |
+| `src/lib/search.ts` | `searchNotes()` con Fuse.js |
+| `src/lib/types.ts` | Tipos: `Note`, `AppSettings`, `DEFAULT_SETTINGS` |
+| `__tests__/lib/` | Tests Jest de librerías |
+| `docs/` | Investigación, roadmap, CI/CD research |
+| `jest.config.js` | Configuración Jest via next/jest |
+| `jest.setup.ts` | Setup: importa @testing-library/jest-dom |
 
-## Editor Features
+---
 
-### CodeMirror Configuration
-- Line numbers enabled
-- Active line highlighting
-- Bracket matching
-- GitHub Flavored Markdown support
-- Code block syntax highlighting
-- Tab key indentation (2 spaces)
-- Custom dark/light themes
+## Historial
 
-### Preview (react-markdown)
-- GFM support (tables, task lists, strikethrough)
-- Syntax highlighting for code blocks
-- Custom styled components
-- Responsive tables
-
-## Session History
-
-| Date | Changes |
-|------|---------|
-| Initial | Template created with base setup |
-| 2026-02-13 | Improved CodeMirror with line numbers, dark theme, GFM |
-| 2026-02-13 | Replaced markdown-it with react-markdown for better security |
-| 2026-02-13 | Fixed dark/light theme toggle not applying correctly |
-| 2026-02-13 | Improved editor UI with rounded corners, better colors |
+| Fecha | Cambios |
+|---|---|
+| Initial | Template creado con setup base |
+| 2026-02-13 | CodeMirror mejorado, react-markdown, fix de tema |
+| 2026-02-24 | Alineación stack: pnpm, markdown-it unificado, Jest, Fuse.js con pesos, docs/ reorganizado |

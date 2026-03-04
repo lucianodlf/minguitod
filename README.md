@@ -1,172 +1,149 @@
-# 📝 App de Notas con Markdown
+# NotesMD
 
-Una aplicación web moderna para tomar notas en Markdown con búsqueda inteligente y autosave automático. Construida con Next.js 16, React 19, y Tailwind CSS 4.
+[![CI](https://github.com/lucianodlf/notesmd/actions/workflows/ci.yml/badge.svg)](https://github.com/lucianodlf/notesmd/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/node-v22.13.0-brightgreen?logo=nodedotjs)](https://nodejs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-## ✨ Características del MVP
+Aplicación web para tomar notas en Markdown con búsqueda inteligente y guardado automático. Construida con Next.js 16, React 19, CodeMirror 6 y Tailwind CSS 4.
 
-- ✅ **Editor Markdown**: Editor completo con CodeMirror 6 y vista previa en tiempo real
-- ✅ **Autosave**: Guardado automático con debounce (800ms)
-- ✅ **Búsqueda Fuzzy**: Búsqueda inteligente con Fuse.js (acceso rápido con `Ctrl+K`)
-- ✅ **Vistas Flexibles**: Alterna entre vista de cuadrícula y lista
-- ✅ **Modo Oscuro**: Tema claro/oscuro con persistencia
-- ✅ **Persistencia Local**: Almacenamiento en IndexedDB (local-first)
-- ✅ **Configuración**: Altura máxima de tarjetas personalizable
+(Poyecto para explorar mas programacion con agentas IA....)
+---
 
-## 🚀 Inicio Rápido
+## Características
 
-### Requisitos Previos
+- **Editor Markdown** — CodeMirror 6 con syntax highlighting y vista previa en tiempo real
+- **Autosave** — Guardado automático con debounce (800ms)
+- **Búsqueda Fuzzy** — Fuse.js con acceso rápido via `Ctrl+K`
+- **Vistas flexibles** — Cuadrícula y lista
+- **Modo oscuro** — Tema claro/oscuro con persistencia
+- **Persistencia local** — IndexedDB (local-first, sin backend)
+- **Notas fijadas** — Organización por prioridad
 
-- [Bun](https://bun.sh/) instalado
-- Node.js 20+ (para compatibilidad)
+---
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Runtime | Node.js v22.13.0 + **pnpm** |
+| Framework | Next.js 16 + React 19 + TypeScript 5.9 |
+| Estado | Zustand v5 |
+| Markdown | markdown-it 14 (único parser) |
+| Búsqueda | Fuse.js 7 (fuzzy, pesos: title 0.5, body 0.3) |
+| Persistencia | IndexedDB via `idb` |
+| Editor | CodeMirror 6 |
+| CSS | Tailwind CSS 4 + @tailwindcss/typography |
+| Tests | Jest 29 + Testing Library |
+
+---
+
+## Inicio Rápido
+
+### Requisitos
+
+- Node.js v22+
+- pnpm (`npm install -g pnpm`)
 
 ### Instalación
 
 ```bash
 # Clonar el repositorio
-git clone <tu-repo>
-cd <directorio-proyecto>
+git clone https://github.com/lucianodlf/notesmd.git
+cd notesmd
 
 # Instalar dependencias
-bun install
+pnpm install
 
 # Iniciar servidor de desarrollo
-bun dev
+pnpm dev
 ```
 
-La aplicación estará disponible en [http://localhost:3000](http://localhost:3000)
-
-## 📦 Stack Tecnológico
-
-| Tecnología | Versión | Propósito |
-|------------|---------|-----------|
-| Next.js | 16.x | Framework React con App Router |
-| React | 19.x | Biblioteca UI |
-| TypeScript | 5.9.x | JavaScript con tipos |
-| Tailwind CSS | 4.x | Estilos utility-first |
-| CodeMirror | 6.x | Editor de código/markdown |
-| markdown-it | 14.x | Renderizado de Markdown |
-| Fuse.js | 7.x | Búsqueda fuzzy |
-| IndexedDB (idb) | 8.x | Persistencia local |
-| Zustand | 5.x | Gestión de estado |
-| Bun | Latest | Package manager & runtime |
-
-## 🎯 Uso
-
-### Crear una Nota
-
-1. Haz clic en el botón **"+ Nueva nota"**
-2. Escribe el título y contenido en Markdown
-3. La nota se guarda automáticamente
-
-### Buscar Notas
-
-- Presiona `Ctrl+K` (o `⌘K` en Mac)
-- Escribe tu búsqueda
-- Usa las flechas ↑↓ para navegar
-- Presiona `Enter` para abrir la nota
-
-### Editar una Nota
-
-- Haz clic en cualquier tarjeta de nota
-- Edita el contenido
-- Alterna entre edición y vista previa
-- Cierra el editor (se guarda automáticamente)
-
-### Configuración
-
-- Haz clic en el ícono de configuración ⚙️
-- Ajusta la altura máxima de las tarjetas
-- Cambia entre modo claro/oscuro
-
-## 📁 Estructura del Proyecto
-
-```
-src/
-├── app/                    # Next.js App Router
-│   ├── page.tsx           # Página principal
-│   ├── settings/          # Página de configuración
-│   ├── layout.tsx         # Layout raíz
-│   └── globals.css        # Estilos globales
-├── components/            # Componentes React
-│   ├── NoteCard.tsx       # Tarjeta de nota
-│   ├── NoteEditor.tsx     # Editor de notas
-│   └── SearchModal.tsx    # Modal de búsqueda
-└── lib/                   # Utilidades y lógica
-    ├── types.ts           # Tipos TypeScript
-    ├── db.ts              # Capa de persistencia IndexedDB
-    ├── store.ts           # Estado global (Zustand)
-    ├── search.ts          # Lógica de búsqueda
-    └── markdown.ts        # Utilidades Markdown
-```
-
-## 🔧 Comandos Disponibles
-
-```bash
-bun dev         # Iniciar servidor de desarrollo
-bun build       # Construir para producción
-bun start       # Iniciar servidor de producción
-bun lint        # Ejecutar ESLint
-bun typecheck   # Verificar tipos TypeScript
-```
-
-## 🎨 Características de UX
-
-- **Inspirado en Google Keep**: Interfaz familiar y fácil de usar
-- **Responsive**: Funciona en desktop, tablet y móvil
-- **Atajos de Teclado**: Navegación rápida con teclado
-- **Feedback Visual**: Transiciones suaves y estados claros
-- **Sin Fricción**: No hay botones de "Guardar", todo es automático
-
-## 🗺️ Roadmap
-
-### Etapa B - Preparación para IA (Próximamente)
-- [ ] Estructura de chunks para notas
-- [ ] Links entre notas (estilo Obsidian)
-- [ ] Tags y categorías
-- [ ] Metadata extendida
-
-### Etapa C - IA Básica (Futuro)
-- [ ] Pipeline de chunking markdown-aware
-- [ ] Generación de embeddings
-- [ ] Retrieval básico (RAG)
-- [ ] Asistente de IA para consultas
-
-### Etapa D - IA Avanzada (Futuro)
-- [ ] RAG avanzado con contexto
-- [ ] Sincronización multi-dispositivo
-- [ ] Colaboración en tiempo real
-- [ ] Integración con modelos IA externos
-
-## 📝 Formato Markdown Soportado
-
-- **Encabezados**: `# H1`, `## H2`, `### H3`, etc.
-- **Énfasis**: `*itálica*`, `**negrita**`
-- **Listas**: Ordenadas y desordenadas
-- **Enlaces**: `[texto](url)`
-- **Código**: `` `inline` `` y bloques con ` ``` `
-- **Citas**: `> cita`
-- **Y más**: Compatible con Obsidian
-
-## 🤝 Contribuir
-
-Este es un proyecto en desarrollo activo. Las contribuciones son bienvenidas:
-
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
-
-## 📄 Licencia
-
-Este proyecto está bajo la licencia MIT. Ver el archivo `LICENSE` para más detalles.
-
-## 🙏 Agradecimientos
-
-- Inspirado en Google Keep y Obsidian
-- Construido con tecnologías open source
-- Diseñado para desarrollo asistido por IA
+La aplicación estará disponible en [http://localhost:3000](http://localhost:3000).
 
 ---
 
-**Nota**: Este es el MVP (Producto Mínimo Viable). Las características de IA se agregarán en etapas posteriores según la especificación del proyecto.
+## Comandos
+
+```bash
+pnpm dev          # Servidor de desarrollo
+pnpm build        # Build de producción
+pnpm typecheck    # Verificar tipos TypeScript
+pnpm lint         # ESLint
+pnpm test         # Jest (tests unitarios)
+pnpm test:watch   # Jest en modo watch
+```
+
+---
+
+## Estructura del Proyecto
+
+```
+src/
+├── app/
+│   ├── page.tsx           # Página principal (lista de notas)
+│   ├── settings/          # Página de configuración
+│   ├── layout.tsx         # Root layout
+│   └── globals.css        # Estilos globales + tokens CSS
+├── components/
+│   ├── NoteCard.tsx       # Tarjeta de nota
+│   ├── NoteEditor.tsx     # Editor CodeMirror + preview markdown
+│   └── SearchModal.tsx    # Modal de búsqueda fuzzy
+└── lib/
+    ├── types.ts           # Tipos: Note, AppSettings
+    ├── db.ts              # CRUD IndexedDB
+    ├── store.ts           # Estado global (Zustand)
+    ├── search.ts          # searchNotes() con Fuse.js
+    └── markdown.ts        # renderMarkdown() con markdown-it
+
+__tests__/lib/             # Tests Jest
+docs/
+├── ROADMAP.md             # Mejoras futuras planificadas
+└── research-ci-cd-github-actions.md
+```
+
+---
+
+## Uso
+
+### Crear una nota
+
+1. Clic en **"+ Nueva nota"** o en el campo superior
+2. Escribe el título y contenido en Markdown
+3. Se guarda automáticamente
+
+### Buscar notas
+
+- `Ctrl+K` / `⌘K` — abre el buscador
+- Flechas ↑↓ para navegar, `Enter` para abrir
+
+### Atajos en el editor
+
+| Atajo | Acción |
+|---|---|
+| `Ctrl+P` | Alternar vista previa |
+| `Ctrl+Z` / `Ctrl+Y` | Deshacer / Rehacer |
+| `Esc` / `Ctrl+Enter` | Cerrar editor |
+| `Tab` | Indentar (2 espacios) |
+
+---
+
+## Roadmap
+
+Las mejoras planificadas están documentadas en [docs/ROADMAP.md](./docs/ROADMAP.md), incluyendo:
+
+- Sistema de tags/etiquetas
+- Export/Import de notas (JSON, Markdown)
+- Tests de componentes React
+- CI/CD con GitHub Actions
+- Soporte HTML en editor con DOMPurify
+- Integracion RAG, Ask IA
+- Backend Supabase (test otras alternativas)
+- Integracion obsidian
+- ...
+---
+
+## Licencia
+
+MIT — ver [LICENSE](./LICENSE).

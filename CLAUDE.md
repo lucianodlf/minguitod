@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus MCP
 
-This project is indexed by GitNexus as **notesmd** (82 symbols, 132 relationships, 3 execution flows).
+This project is indexed by GitNexus as **notesmd** (86 symbols, 133 relationships, 3 execution flows).
 
 GitNexus provides a knowledge graph over this codebase — call chains, blast radius, execution flows, and semantic search.
 
@@ -60,3 +60,38 @@ RETURN caller.name, caller.filePath
 ```
 
 <!-- gitnexus:end -->
+
+# Proyecto: NotesMD
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Runtime | Node.js v22+ + **pnpm** |
+| Framework | Next.js 16 + React 19 + TypeScript 5.9 |
+| Estado global | Zustand v5 |
+| Markdown | **markdown-it** (único parser, `html: false`) |
+| Búsqueda | **Fuse.js** (fuzzy, pesos: title 0.5, body 0.3) |
+| Persistencia | IndexedDB via `idb` — DB: `notes-app-db` |
+| Editor | CodeMirror 6 |
+| CSS | Tailwind CSS 4 + @tailwindcss/typography |
+| Tests | **Jest** + Testing Library (config: `jest.config.js`) |
+
+## Comandos
+
+```bash
+pnpm dev          # Servidor de desarrollo
+pnpm build        # Build de producción
+pnpm typecheck    # TypeScript sin errores
+pnpm lint         # ESLint
+pnpm test         # Jest
+pnpm test:watch   # Jest en watch mode
+```
+
+## Decisiones clave
+
+- **Markdown-it** es el único parser de markdown. No usar `react-markdown` ni `marked`.
+- **XSS:** `html: false` en markdown-it es suficiente en esta etapa. Si se necesita `html: true`, implementar DOMPurify.
+- **Tests:** `jest.config.js` usa `next/jest` — no requiere configuración adicional para path aliases ni transforms.
+- **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. No existe `TECHNICAL_DOCUMENTATION.md`.
+- **Package manager:** solo pnpm. Lockfile: `pnpm-lock.yaml`.

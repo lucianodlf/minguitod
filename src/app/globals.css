@@ -1,228 +1,153 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
-/* CodeMirror custom styles */
+/* Tailwind v4: activar dark mode basado en clase .dark (no media query) */
+@variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   Design tokens — paleta de colores del sistema
+   Light: blanco / zinc neutro / blue accent
+   Dark:  slate-950 / slate-800 / blue-400 accent
+   ============================================================ */
+:root {
+  --surface-0: #ffffff;
+  --surface-1: #f8fafc;
+  --surface-2: #f1f5f9;
+  --border:    #e2e8f0;
+  --text-primary:   #0f172a;
+  --text-secondary: #475569;
+  --text-muted:     #94a3b8;
+  --accent:         #2563eb;
+  --accent-hover:   #1d4ed8;
+
+  /* Editor */
+  --editor-bg:      #ffffff;
+  --editor-gutter:  #f8fafc;
+  --editor-border:  #e2e8f0;
+  --editor-text:    #0f172a;
+  --editor-gutter-text: #94a3b8;
+  --editor-active-line: #f1f5f9;
+  --editor-selection: #dbeafe;
+  --editor-cursor:  #2563eb;
+}
+
+.dark {
+  --surface-0: #020617;   /* slate-950 */
+  --surface-1: #0f172a;   /* slate-900 */
+  --surface-2: #1e293b;   /* slate-800 */
+  --border:    #334155;   /* slate-700 */
+  --text-primary:   #f1f5f9;  /* slate-100 */
+  --text-secondary: #94a3b8;  /* slate-400 */
+  --text-muted:     #64748b;  /* slate-500 */
+  --accent:         #60a5fa;  /* blue-400 */
+  --accent-hover:   #93c5fd;  /* blue-300 */
+
+  /* Editor */
+  --editor-bg:      #0f172a;  /* slate-900 */
+  --editor-gutter:  #020617;  /* slate-950 */
+  --editor-border:  #334155;
+  --editor-text:    #e2e8f0;  /* slate-200 */
+  --editor-gutter-text: #64748b;
+  --editor-active-line: rgba(30, 41, 59, 0.8);
+  --editor-selection: #1e3a5f;
+  --editor-cursor:  #60a5fa;
+}
+
+/* CodeMirror base */
 .cm-editor {
   height: 100%;
   font-size: 14px;
+  background-color: var(--editor-bg);
+  color: var(--editor-text);
 }
 
 .cm-scroller {
   font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
 }
 
-/* Light mode for CodeMirror */
-.cm-editor {
-  background-color: #ffffff;
-  color: #1f2937;
-}
-
 .cm-gutters {
-  background-color: #f9fafb;
-  color: #6b7280;
-  border-right: 1px solid #e5e7eb;
+  background-color: var(--editor-gutter);
+  color: var(--editor-gutter-text);
+  border-right: 1px solid var(--editor-border);
 }
 
 .cm-activeLineGutter {
-  background-color: #f3f4f6;
+  background-color: var(--editor-active-line);
 }
 
 .cm-activeLine {
-  background-color: #f3f4f6;
+  background-color: var(--editor-active-line);
 }
 
-/* Dark mode for CodeMirror - Improved palette */
-.dark .cm-editor {
+.dark .cm-cursor {
+  border-left-color: var(--editor-cursor);
+}
+
+.dark .cm-selectionBackground {
+  background-color: var(--editor-selection) !important;
+}
+
+/* Markdown preview — overrides sobre @tailwindcss/typography */
+/* Light: fondo blanco, texto oscuro (plugin prose-slate lo maneja) */
+.prose pre {
   background-color: #1e293b;
   color: #e2e8f0;
 }
 
-.dark .cm-gutters {
-  background-color: #0f172a;
-  color: #94a3b8;
-  border-right: 1px solid #334155;
-}
-
-.dark .cm-activeLineGutter {
-  background-color: #1e293b;
-}
-
-.dark .cm-activeLine {
-  background-color: #1e293b;
-}
-
-.dark .cm-cursor {
-  border-left-color: #60a5fa;
-}
-
-.dark .cm-selectionBackground {
-  background-color: #334155 !important;
-}
-
-/* Markdown preview styles - using Tailwind typography prose classes */
-.prose {
-  max-width: none;
-}
-
-.prose h1 {
-  font-size: 2em;
-  font-weight: bold;
-  margin-top: 0.67em;
-  margin-bottom: 0.67em;
-}
-
-.prose h2 {
-  font-size: 1.5em;
-  font-weight: bold;
-  margin-top: 0.83em;
-  margin-bottom: 0.83em;
-}
-
-.prose h3 {
-  font-size: 1.17em;
-  font-weight: bold;
-  margin-top: 1em;
-  margin-bottom: 1em;
-}
-
-.prose p {
-  margin-top: 1em;
-  margin-bottom: 1em;
-}
-
-.prose ul, .prose ol {
-  margin-top: 1em;
-  margin-bottom: 1em;
-  padding-left: 2em;
-}
-
-.prose li {
-  margin-top: 0.5em;
-  margin-bottom: 0.5em;
-}
-
-.prose code {
-  background-color: #f3f4f6;
-  padding: 0.2em 0.4em;
+.prose code:not(pre code) {
+  background-color: #f1f5f9;
+  color: #be185d;
+  padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
   font-size: 0.875em;
 }
 
-.prose pre {
-  background-color: #1e293b;
-  padding: 1em;
-  border-radius: 0.5rem;
-  overflow-x: auto;
-  margin-top: 1em;
-  margin-bottom: 1em;
-}
-
-.prose pre code {
-  background-color: transparent;
-  padding: 0;
-}
-
-.prose blockquote {
-  border-left: 4px solid #e5e7eb;
-  padding-left: 1em;
-  margin-left: 0;
-  font-style: italic;
-  color: #6b7280;
-}
-
-.prose a {
-  color: #2563eb;
-  text-decoration: underline;
-}
-
-.prose a:hover {
-  color: #1d4ed8;
-}
-
-/* Dark mode prose styles - Improved palette */
+/* Dark: fondo slate-900, texto slate-100 */
 .dark .prose {
-  color: #e2e8f0;
+  color: #cbd5e1;  /* slate-300 — texto base legible */
 }
 
-.dark .prose h1,
-.dark .prose h2,
-.dark .prose h3,
-.dark .prose h4,
-.dark .prose h5,
-.dark .prose h6 {
-  color: #f1f5f9;
-}
+.dark .prose h1 { color: #93c5fd; }  /* blue-300 */
+.dark .prose h2 { color: #6ee7b7; }  /* emerald-300 */
+.dark .prose h3, .dark .prose h4 { color: #a5b4fc; }  /* indigo-300 */
 
-.dark .prose code {
-  background-color: #334155;
-  color: #e2e8f0;
-}
+.dark .prose strong { color: #fde68a; }  /* amber-200 */
+.dark .prose em { color: #f0abfc; }      /* fuchsia-300 */
 
 .dark .prose pre {
+  background-color: #020617;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+}
+
+.dark .prose code:not(pre code) {
   background-color: #1e293b;
+  color: #fda4af;  /* rose-300 */
   border: 1px solid #334155;
 }
 
 .dark .prose blockquote {
-  border-left-color: #475569;
+  border-left-color: #3b82f6;
   color: #94a3b8;
+  background-color: rgba(59, 130, 246, 0.05);
 }
 
 .dark .prose a {
   color: #60a5fa;
+  text-decoration-color: #3b82f6;
 }
 
-.dark .prose a:hover {
-  color: #93c5fd;
-}
+.dark .prose a:hover { color: #93c5fd; }
 
-.dark .prose strong {
-  color: #f1f5f9;
-}
+.dark .prose hr { border-color: #334155; }
 
-.dark .prose em {
-  color: #cbd5e1;
-}
+.dark .prose table thead { background-color: #1e293b; }
+.dark .prose table thead th { color: #94a3b8; }
+.dark .prose table tbody tr { border-color: #334155; }
+.dark .prose table tbody tr:nth-child(even) { background-color: #0f172a; }
 
-/* Highlight.js theme overrides for dark mode */
-.dark .hljs {
-  background: #1e293b !important;
-}
-
-/* Table styles */
-.prose table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1em;
-  margin-bottom: 1em;
-}
-
-.prose th {
-  background-color: #f9fafb;
-  font-weight: 600;
-  text-align: left;
-  padding: 0.75rem 1rem;
-  border-bottom: 2px solid #e5e7eb;
-}
-
-.prose td {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.dark .prose th {
-  background-color: #1e293b;
-  border-bottom-color: #334155;
-}
-
-.dark .prose td {
-  border-bottom-color: #334155;
-}
-
-/* Task list styles */
-.prose input[type="checkbox"] {
-  margin-right: 0.5em;
-  accent-color: #2563eb;
-}
+.dark .prose ul li::marker { color: #475569; }
+.dark .prose ol li::marker { color: #475569; }
 
 /* Line clamp utility */
 .line-clamp-2 {
@@ -246,7 +171,7 @@
   transition-duration: 150ms;
 }
 
-/* Custom scrollbar styles */
+/* Custom scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 8px;
 }
@@ -280,11 +205,4 @@
 
 .dark .custom-scrollbar {
   scrollbar-color: #475569 transparent;
-}
-
-/* Modal backdrop blur support */
-@supports (backdrop-filter: blur(8px)) {
-  .backdrop-blur-sm {
-    backdrop-filter: blur(4px);
-  }
 }

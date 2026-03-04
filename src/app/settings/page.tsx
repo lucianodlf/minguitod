@@ -19,14 +19,7 @@ export default function SettingsPage() {
 
   const toggleTheme = async () => {
     const newTheme = settings.theme === 'light' ? 'dark' : 'light';
-    await updateSettings({ theme: newTheme });
-    
-    // Apply theme to document
-    if (newTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    await updateSettings({ theme: newTheme }); // store applies theme to document
   };
 
   return (

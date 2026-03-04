@@ -7,14 +7,12 @@ import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
 import { defaultKeymap, history, historyKeymap, undo, redo } from '@codemirror/commands';
 import { keymap as keymapFacet } from '@codemirror/view';
-import { syntaxHighlighting, defaultHighlightStyle, bracketMatching } from '@codemirror/language';
+import { syntaxHighlighting, HighlightStyle, bracketMatching } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
 import { lineNumbers, highlightActiveLineGutter, highlightActiveLine } from '@codemirror/view';
 import type { Note } from '@/lib/types';
 import { useNotesStore } from '@/lib/store';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeHighlight from 'rehype-highlight';
-import 'highlight.js/styles/github-dark.css';
+import { renderMarkdown } from '@/lib/markdown';
 
 interface NoteEditorProps {
   note: Note | null;
@@ -83,6 +81,52 @@ const lightTheme = EditorView.theme({
   },
 }, { dark: false });
 
+// Syntax highlighting — dark mode (contraste WCAG AA)
+const darkHighlightStyle = HighlightStyle.define([
+  { tag: tags.heading1, color: '#93c5fd', fontWeight: '700', fontSize: '1.2em' },
+  { tag: tags.heading2, color: '#6ee7b7', fontWeight: '700' },
+  { tag: tags.heading3, color: '#a5b4fc', fontWeight: '600' },
+  { tag: tags.heading, color: '#c4b5fd', fontWeight: '600' },
+  { tag: tags.strong, color: '#fbbf24', fontWeight: '700' },
+  { tag: tags.emphasis, color: '#f0abfc', fontStyle: 'italic' },
+  { tag: tags.strikethrough, color: '#94a3b8', textDecoration: 'line-through' },
+  { tag: tags.link, color: '#60a5fa', textDecoration: 'underline' },
+  { tag: tags.url, color: '#34d399' },
+  { tag: tags.monospace, color: '#fda4af', fontFamily: 'inherit' },
+  { tag: tags.string, color: '#86efac' },
+  { tag: tags.comment, color: '#64748b', fontStyle: 'italic' },
+  { tag: tags.keyword, color: '#c084fc' },
+  { tag: tags.operator, color: '#67e8f9' },
+  { tag: tags.number, color: '#fb923c' },
+  { tag: tags.punctuation, color: '#94a3b8' },
+  { tag: tags.meta, color: '#94a3b8' },
+  { tag: tags.atom, color: '#60a5fa' },
+  { tag: tags.processingInstruction, color: '#94a3b8' },
+]);
+
+// Syntax highlighting — light mode (contraste WCAG AA)
+const lightHighlightStyle = HighlightStyle.define([
+  { tag: tags.heading1, color: '#1d4ed8', fontWeight: '700', fontSize: '1.2em' },
+  { tag: tags.heading2, color: '#0f766e', fontWeight: '700' },
+  { tag: tags.heading3, color: '#6d28d9', fontWeight: '600' },
+  { tag: tags.heading, color: '#7c3aed', fontWeight: '600' },
+  { tag: tags.strong, color: '#92400e', fontWeight: '700' },
+  { tag: tags.emphasis, color: '#9d174d', fontStyle: 'italic' },
+  { tag: tags.strikethrough, color: '#6b7280', textDecoration: 'line-through' },
+  { tag: tags.link, color: '#1d4ed8', textDecoration: 'underline' },
+  { tag: tags.url, color: '#0f766e' },
+  { tag: tags.monospace, color: '#be185d', fontFamily: 'inherit' },
+  { tag: tags.string, color: '#15803d' },
+  { tag: tags.comment, color: '#9ca3af', fontStyle: 'italic' },
+  { tag: tags.keyword, color: '#7c3aed' },
+  { tag: tags.operator, color: '#0369a1' },
+  { tag: tags.number, color: '#c2410c' },
+  { tag: tags.punctuation, color: '#6b7280' },
+  { tag: tags.meta, color: '#9ca3af' },
+  { tag: tags.atom, color: '#1d4ed8' },
+  { tag: tags.processingInstruction, color: '#9ca3af' },
+]);
+
 export function NoteEditor({ note, onClose }: NoteEditorProps) {
   const [title, setTitle] = useState(note?.title || '');
   const [body, setBody] = useState(note?.body || '');
@@ -96,7 +140,7 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const hasBeenSavedRef = useRef(false);
-  
+
   const updateNote = useNotesStore((state) => state.updateNote);
   const addNote = useNotesStore((state) => state.addNote);
   const removeNote = useNotesStore((state) => state.removeNote);
@@ -161,7 +205,7 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
         history(),
         bracketMatching(),
         markdown({ base: markdownLanguage, codeLanguages: languages }),
-        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+        syntaxHighlighting(isDarkMode ? darkHighlightStyle : lightHighlightStyle, { fallback: true }),
         keymapFacet.of([...defaultKeymap, ...historyKeymap]),
         // Tab key handler for indentation
         Prec.highest(EditorView.domEventHandlers({
@@ -324,7 +368,7 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div 
+      <div
         ref={modalRef}
         className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden border border-gray-200 dark:border-slate-700"
       >
@@ -364,13 +408,13 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
                 <div className="w-px h-6 bg-gray-300 dark:bg-slate-600 mx-1" />
               </>
             )}
-            
+
             {/* Preview toggle button */}
             <button
               onClick={() => setIsPreview(!isPreview)}
               className={`p-2 rounded-lg transition-colors ${
-                isPreview 
-                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' 
+                isPreview
+                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                   : 'text-gray-500 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-700'
               }`}
               title={`${isPreview ? 'Editar' : 'Vista previa'} (Ctrl+P)`}
@@ -404,8 +448,8 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
             <button
               onClick={handlePinToggle}
               className={`p-2 rounded-lg transition-colors ${
-                isPinned 
-                  ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400' 
+                isPinned
+                  ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400'
                   : 'text-gray-500 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-700'
               }`}
               title={isPinned ? 'Desfijar nota' : 'Fijar nota'}
@@ -431,46 +475,15 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
         {/* Editor / Preview */}
         <div className="flex-1 overflow-hidden p-4 bg-gray-100 dark:bg-slate-900">
           {isPreview ? (
-            <div className="h-full overflow-auto prose prose-slate dark:prose-invert max-w-none p-6 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeHighlight]}
-                components={{
-                  // Custom styling for elements
-                  h1: ({ children }) => <h1 className="text-2xl font-bold mb-4 text-gray-900 dark:text-slate-100">{children}</h1>,
-                  h2: ({ children }) => <h2 className="text-xl font-bold mb-3 text-gray-900 dark:text-slate-100">{children}</h2>,
-                  h3: ({ children }) => <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-slate-100">{children}</h3>,
-                  p: ({ children }) => <p className="mb-4 text-gray-700 dark:text-slate-300 leading-relaxed">{children}</p>,
-                  ul: ({ children }) => <ul className="list-disc list-inside mb-4 space-y-1 text-gray-700 dark:text-slate-300">{children}</ul>,
-                  ol: ({ children }) => <ol className="list-decimal list-inside mb-4 space-y-1 text-gray-700 dark:text-slate-300">{children}</ol>,
-                  li: ({ children }) => <li className="ml-2">{children}</li>,
-                  code: ({ className, children, ...props }) => {
-                    const match = /language-(\w+)/.exec(className || '');
-                    return match ? (
-                      <code className={className} {...props}>{children}</code>
-                    ) : (
-                      <code className="bg-gray-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm text-pink-600 dark:text-pink-400" {...props}>{children}</code>
-                    );
-                  },
-                  pre: ({ children }) => <pre className="bg-slate-900 rounded-lg p-4 overflow-x-auto mb-4">{children}</pre>,
-                  blockquote: ({ children }) => <blockquote className="border-l-4 border-blue-500 pl-4 italic text-gray-600 dark:text-slate-400 my-4">{children}</blockquote>,
-                  a: ({ href, children }) => <a href={href} className="text-blue-600 dark:text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer">{children}</a>,
-                  table: ({ children }) => (
-                    <div className="overflow-x-auto mb-4">
-                      <table className="min-w-full border border-gray-300 dark:border-slate-600 rounded-lg overflow-hidden">{children}</table>
-                    </div>
-                  ),
-                  thead: ({ children }) => <thead className="bg-gray-100 dark:bg-slate-700">{children}</thead>,
-                  th: ({ children }) => <th className="px-4 py-2 text-left font-semibold text-gray-900 dark:text-slate-100 border-b border-gray-300 dark:border-slate-600">{children}</th>,
-                  td: ({ children }) => <td className="px-4 py-2 text-gray-700 dark:text-slate-300 border-b border-gray-200 dark:border-slate-700">{children}</td>,
-                }}
-              >
-                {body || '*Sin contenido...*'}
-              </ReactMarkdown>
-            </div>
+            <div
+              className="h-full overflow-auto custom-scrollbar prose prose-slate dark:prose-invert max-w-none p-6 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700"
+              dangerouslySetInnerHTML={{
+                __html: body ? renderMarkdown(body) : '<p class="text-gray-400 italic">Sin contenido...</p>',
+              }}
+            />
           ) : (
-            <div 
-              ref={editorRef} 
+            <div
+              ref={editorRef}
               className="h-full rounded-xl overflow-hidden border border-gray-300 dark:border-slate-600 shadow-sm"
             />
           )}
