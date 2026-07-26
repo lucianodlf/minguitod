@@ -23,6 +23,7 @@ Notes app, local-first (no backend), 100% client-side (`'use client'`). Markdown
 ## Comandos
 
 ```bash
+pnpm install        # Primera vez / tras cambios en package.json
 pnpm dev            # Servidor de desarrollo
 pnpm build          # Build de producción
 pnpm typecheck      # TypeScript sin errores (tsc --noEmit)
