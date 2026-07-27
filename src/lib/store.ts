@@ -4,6 +4,14 @@ import type { Note, AppSettings } from './types';
 import { DEFAULT_SETTINGS } from './types';
 import { getAllNotes, saveNote, deleteNote, getSettings, saveSettings } from './db';
 
+function applyTheme(theme: AppSettings['theme']) {
+  const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', isDark);
+  localStorage.setItem('theme', theme);
+}
+
+let systemThemeListenerRegistered = false;
+
 interface NotesStore {
   // State
   notes: Note[];
@@ -43,19 +51,21 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     const settings = await getSettings();
     if (settings) {
       set({ settings });
-      // Apply theme on load and sync to localStorage for FOUC prevention
-      if (settings.theme === 'dark') {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('theme', 'dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('theme', 'light');
-      }
+      applyTheme(settings.theme);
     } else {
       // Save default settings if none exist
       await saveSettings(DEFAULT_SETTINGS);
       set({ settings: DEFAULT_SETTINGS });
-      localStorage.setItem('theme', DEFAULT_SETTINGS.theme);
+      applyTheme(DEFAULT_SETTINGS.theme);
+    }
+
+    if (!systemThemeListenerRegistered) {
+      systemThemeListenerRegistered = true;
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (get().settings.theme === 'system') {
+          applyTheme('system');
+        }
+      });
     }
   },
 
@@ -86,15 +96,9 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     const settings = { ...get().settings, ...newSettings };
     await saveSettings(settings);
     set({ settings });
-    
-    // Apply theme immediately if it changed, sync to localStorage
+
     if (newSettings.theme) {
-      if (newSettings.theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      localStorage.setItem('theme', newSettings.theme);
+      applyTheme(newSettings.theme);
     }
   },
 

@@ -11,12 +11,12 @@ export interface Note {
 
 export interface AppSettings {
   maxNoteHeight: number; // in pixels
-  theme: 'light' | 'dark';
+  theme: 'light' | 'dark' | 'system';
   viewMode: 'grid' | 'list';
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   maxNoteHeight: 300,
-  theme: 'light',
+  theme: 'system',
   viewMode: 'grid',
 };
