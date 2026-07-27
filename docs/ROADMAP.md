@@ -32,7 +32,6 @@ Registro de mejoras futuras y decisiones pendientes. Agregar ítems cuando surja
 
 - [ ] **`notesmd-mcp`** *(repo separado)* — Exponer NotesMD como servidor MCP para que Claude y otros agentes IA puedan leer, crear y buscar notas directamente. El objetivo final: que el agente tome mejores notas que vos.
 
-- [ ] **`notesmd-n8n`** *(repo separado)* — Automatizaciones con n8n integradas a NotesMD: capturar notas desde Telegram, crear notas desde emails importantes, disparar recordatorios, o sincronizar con un canal de Slack donde nadie lee nada de todas formas. El flujo de captura de ideas sin fricciones que prometiste construir hace meses.
 
 ---
 

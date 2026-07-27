@@ -64,11 +64,32 @@ Sin esa línea, todas las clases `dark:` se ignoran silenciosamente.
 
 Paleta de colores como CSS custom properties en `globals.css`: `--surface-0..2`, `--text-*`, `--accent*`, `--editor-*`, redefinidas dentro de `.dark { }`.
 
+## Context7 MCP — documentación de librerías
+
+Para cualquier duda de API, configuración o versión de las librerías del stack, usar el MCP Context7 (`query-docs`) con estos library IDs — no responder de memoria:
+
+| Librería | Library ID | URL |
+|---|---|---|
+| Next.js | `/vercel/next.js` | https://context7.com/vercel/next.js |
+| React | `/reactjs/react.dev` | https://context7.com/reactjs/react.dev |
+| TypeScript | `/microsoft/typescript` | https://context7.com/microsoft/typescript |
+| Zustand (v5) | `/pmndrs/zustand` | https://github.com/pmndrs/zustand |
+| markdown-it | `/markdown-it/markdown-it` | https://context7.com/markdown-it/markdown-it |
+| Fuse.js | `/krisk/fuse` | https://context7.com/krisk/fuse |
+| Jest | `/jestjs/jest` | https://context7.com/jestjs/jest |
+| Playwright | `/microsoft/playwright` | https://context7.com/microsoft/playwright |
+| Supabase | `/supabase/supabase` | https://context7.com/supabase/supabase |
+| Tailwind CSS | `/tailwindlabs/tailwindcss.com` | https://context7.com/tailwindlabs/tailwindcss.com |
+| Radix UI | `/radix-ui/website` | https://context7.com/radix-ui/website |
+| shadcn/ui | `/websites/ui_shadcn` | https://context7.com/websites/ui_shadcn |
+| CodeMirror autocomplete | `/codemirror/autocomplete` | https://context7.com/codemirror/autocomplete |
+| Obsidian (formato de links) | `/obsidianmd/obsidian-developer-docs` | https://context7.com/obsidianmd/obsidian-developer-docs |
+
 ## Decisiones clave
 
 - **Markdown-it** es el único parser de markdown. No usar `react-markdown` ni `marked`.
 - **XSS:** `html: false` en markdown-it es suficiente en esta etapa. Si se necesita `html: true`, implementar DOMPurify.
 - **Tests:** `jest.config.js` usa `next/jest` — no requiere configuración adicional para path aliases ni transforms. Tests en `__tests__/lib/`.
-- **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. No existe `TECHNICAL_DOCUMENTATION.md`.
+- **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. `docs/research-ui-supabase-features.md` contiene la investigación de migración UI (Radix/shadcn), Supabase y features propuestas. No existe `TECHNICAL_DOCUMENTATION.md`.
 - **Package manager:** solo pnpm. Lockfile: `pnpm-lock.yaml`.
 - Ignorar `.kilocode/` — es boilerplate de un template genérico (menciona Bun, no aplica a este stack).
