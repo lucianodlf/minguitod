@@ -65,7 +65,7 @@ describe('AppSettings interface', () => {
 describe('DEFAULT_SETTINGS', () => {
   it('has correct default values', () => {
     expect(DEFAULT_SETTINGS.maxNoteHeight).toBe(300);
-    expect(DEFAULT_SETTINGS.theme).toBe('light');
+    expect(DEFAULT_SETTINGS.theme).toBe('system');
     expect(DEFAULT_SETTINGS.viewMode).toBe('grid');
   });
 
