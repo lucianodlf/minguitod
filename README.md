@@ -1,4 +1,4 @@
-# NotesMD
+# NotesMD (WIP -> evolucionando a MinguitoD)
 
 [![CI](https://github.com/lucianodlf/notesmd/actions/workflows/ci.yml/badge.svg)](https://github.com/lucianodlf/notesmd/actions/workflows/ci.yml)
 [![Node.js](https://img.shields.io/badge/node-v22.13.0-brightgreen?logo=nodedotjs)](https://nodejs.org/)
@@ -6,9 +6,12 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-Aplicación web para tomar notas en Markdown con búsqueda inteligente y guardado automático. Construida con Next.js 16, React 19, CodeMirror 6 y Tailwind CSS 4.
+App web para tomar notas con soporte Markdown, busqueda fuzzy y guardado automático. 
 
-(Proyecto para explorar programación con agentes IA)
+- Inspiracion: uso keep hace años, pero le sobran cosas y le faltan otras. Puedo hacer que se ajuste a mi medida, quizas a la de alguien mas!
+- proximamente 
+
+(Proyecto exploracion de development workflow con agentes )
 
 **[→ Demo en vivo](https://notesmd-navy.vercel.app)**
 ---
@@ -138,7 +141,6 @@ Las mejoras planificadas están documentadas en [docs/ROADMAP.md](./docs/ROADMAP
 - Sistema de tags/etiquetas
 - Export/Import de notas (JSON, Markdown)
 - Tests de componentes React
-- CI/CD con GitHub Actions
 - Soporte HTML en editor con DOMPurify
 - Integracion RAG, Ask IA
 - Backend Supabase (test otras alternativas)

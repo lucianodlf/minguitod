@@ -1,4 +1,4 @@
-# Roadmap — NotesMD
+# Roadmap — NotesMD 
 
 Registro de mejoras futuras y decisiones pendientes. Agregar ítems cuando surjan ideas o mejoras no prioritarias para el ciclo actual.
 
@@ -31,8 +31,6 @@ Registro de mejoras futuras y decisiones pendientes. Agregar ítems cuando surja
 - [ ] **`notesmd-supabase`** *(repo separado)* — Migrar la persistencia de IndexedDB a Supabase en Docker self-hosted: sync en tiempo real, autenticación, y el orgullo de mantener tu propio servidor de base de datos en una Raspberry Pi que apoya contra la pared.
 
 - [ ] **`notesmd-mcp`** *(repo separado)* — Exponer NotesMD como servidor MCP para que Claude y otros agentes IA puedan leer, crear y buscar notas directamente. El objetivo final: que el agente tome mejores notas que vos.
-
-- [ ] **`notesmd-n8n`** *(repo separado)* — Automatizaciones con n8n integradas a NotesMD: capturar notas desde Telegram, crear notas desde emails importantes, disparar recordatorios, o sincronizar con un canal de Slack donde nadie lee nada de todas formas. El flujo de captura de ideas sin fricciones que prometiste construir hace meses.
 
 ---
 
