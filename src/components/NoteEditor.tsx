@@ -367,10 +367,10 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-0 sm:p-4">
       <div
         ref={modalRef}
-        className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden border border-gray-200 dark:border-slate-700"
+        className="bg-white dark:bg-slate-800 rounded-none sm:rounded-2xl shadow-2xl w-full sm:max-w-4xl h-full sm:h-[85vh] flex flex-col overflow-hidden border-0 sm:border border-gray-200 dark:border-slate-700"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50">
@@ -381,9 +381,9 @@ export function NoteEditor({ note, onClose }: NoteEditorProps) {
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={handleTitleKeyDown}
             placeholder="Título de la nota..."
-            className="flex-1 text-xl font-semibold bg-transparent border-none outline-none text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500"
+            className="flex-1 min-w-0 text-xl font-semibold bg-transparent border-none outline-none text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500"
           />
-          <div className="flex items-center gap-1 ml-4">
+          <div className="flex items-center gap-1 ml-2 sm:ml-4">
             {/* Undo/Redo buttons */}
             {!isPreview && (
               <>
