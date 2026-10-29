@@ -1,0 +1,68 @@
+---
+item: "007"
+approved: 2026-10-28    # fecha en que el usuario lo aprobó; vacío = borrador
+updated: 2026-10-28
+---
+
+# Plan [007] CI/CD con deploy por OIDC y releases vX.Y.Z
+
+## Objetivo
+CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + CloudFront por OIDC al crearse cada release (ver alcance en [007]).
+
+## Reglas
+- Siempre: acciones fijadas por SHA completo con comentario de versión (`uses: actions/checkout@<sha> # v7.0.1`); el SHA se resuelve contra la API de GitHub al implementar, nunca de memoria.
+- Siempre: `permissions` mínimos por job (`contents: read` por defecto; `id-token: write` solo en deploy).
+- Siempre: datos de AWS (ARN del rol, región, bucket, ID de distribución) como variables del environment `production`, no como secretos ni en el repo.
+- Siempre: el orden de CI se mantiene: lint, typecheck, test:ci, build.
+- Nunca: access keys de AWS, PAT ni GitHub App (el `GITHUB_TOKEN` alcanza con el encadenamiento en un mismo workflow).
+- Nunca: `cdk deploy` desde Actions; la infra se cambia a mano ([006]).
+- Nunca: tocar código de la app, imagen Docker ([008]) ni previews por PR.
+
+## Mapa de archivos
+- `.github/workflows/ci.yml` -- CI existente (checkout/setup-node/pnpm v4, cache manual del store)
+- `.github/workflows/release.yml` -- nuevo: release-please + llamada a deploy
+- `.github/workflows/deploy.yml` -- nuevo: reutilizable (`workflow_call` + `workflow_dispatch`)
+- `.github/dependabot.yml` -- nuevo: actualiza los SHA de las acciones
+- `release-please-config.json`, `.release-please-manifest.json` -- nuevos: config manifest de release-please
+- `package.json` -- `version: 0.1.0` (punto de partida del manifest), `packageManager` pnpm
+- `CHANGELOG.md` -- Keep a Changelog; lo deja listo [004], release-please lo continúa
+- `.nvmrc` -- Node 22.13.0, lo usa setup-node
+- `infra/` -- de [006]: rol OIDC, bucket y distribución (sus outputs alimentan las variables)
+- `.agents/working-progress/items/002-research-stack-deploy-aws/research.md` -- versiones latest al 2026-10-28
+
+## Pasos
+### F1: CI
+- [ ] P1.1 `.github/workflows/ci.yml` -- checkout v7.0.1, setup-node v7.1.0 (`cache: pnpm`), pnpm/action-setup v6.1.0 fijados por SHA; quitar el paso del store path y `actions/cache` si `setup-node` con `cache: pnpm` lo reemplaza (verificar en el README de v7) -- menos pasos, mismo cache
+- [ ] P1.2 `.github/dependabot.yml` -- ecosystem `github-actions`, directorio `/`, semanal -- mantiene los SHA sin trabajo manual
+
+### F2: Releases
+- [ ] P2.1 Revisar el changelog de `googleapis/release-please-action` v5.0.0 (único breaking conocido: Node 24) y el formato de config manifest -- confirmar inputs antes de escribir
+- [ ] P2.2 `release-please-config.json` -- paquete `.` con `release-type: node`, `include-component-in-tag: false` -- tag `vX.Y.Z` sin prefijo del nombre del paquete
+- [ ] P2.3 `.release-please-manifest.json` -- `{ ".": "0.1.0" }` -- arranca desde la versión actual
+- [ ] P2.4 `.github/workflows/release.yml` -- `on: push` a `main`; job `release-please` (permisos `contents`, `issues`, `pull-requests: write`) con outputs `release_created`, `tag_name`; job `deploy` con `needs` + `if: release_created == 'true'` que llama a `./.github/workflows/deploy.yml` pasando `tag_name` -- el deploy corre sin PAT porque está en el mismo run
+- [ ] P2.5 Manual (usuario): Settings > Actions > General, habilitar "Allow GitHub Actions to create and approve pull requests" -- release-please lo necesita para abrir el PR
+
+### F3: Deploy
+- [ ] P3.1 `.github/workflows/deploy.yml` -- `workflow_call` (input `tag`) y `workflow_dispatch` (input `tag` opcional, default el último tag); `environment: production`; `concurrency` sin cancelar; checkout del tag, install, `pnpm build`, `echo '{"version":"<tag>"}' > out/version.json`
+- [ ] P3.2 `.github/workflows/deploy.yml` -- `aws-actions/configure-aws-credentials` v6.3.0 con `role-to-assume: ${{ vars.AWS_ROLE_ARN }}`; `aws s3 sync out/ s3://${{ vars.S3_BUCKET }} --delete`; `aws cloudfront create-invalidation --paths '/*'` -- `/*` cuenta como una sola ruta de invalidación
+- [ ] P3.3 Manual (usuario): crear environment `production` con variables `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID` (outputs del stack de [006]); confirmar que la condición `sub` del rol de [006] acepta `environment:production`
+- [ ] P3.4 `README.md` -- sección corta de releases y deploy (flujo, variables, `workflow_dispatch` para redeploy)
+
+## Verificación
+- [ ] V1 Local: `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` -- esperado: exit 0 (CI que reproduce los workflows)
+- [ ] V2 `actionlint` sobre `.github/workflows/` (vía `pnpm dlx` o binario, si está disponible) -- esperado: sin errores
+- [ ] V3 `grep -rnE 'uses: [^@]+@v[0-9]' .github/workflows/` -- esperado: sin resultados (todo fijado por SHA)
+- [ ] V4 PR a `main` con estos cambios -- esperado: job CI verde en `gh pr checks` (cubre C1)
+- [ ] V5 Tras mergear un `feat`: release-please abre el PR de release; al mergearlo, `gh release view vX.Y.Z` existe, `CHANGELOG.md` tiene la entrada y `git cat-file -t vX.Y.Z` informa el tipo de tag (cubre C2; ver Q1)
+- [ ] V6 `grep -rniE 'aws_(access|secret)|AKIA' .github/ release-please-config.json` y `gh secret list` -- esperado: sin credenciales de AWS; `gh variable list -e production` muestra solo ARN y datos no secretos (cubre C3)
+- [ ] V7 El job deploy del mismo run termina verde y `curl -s https://minguitod.demo.lucianodlf.com.ar/version.json` devuelve el tag nuevo en minutos (cubre C4)
+- [ ] V8 `gh workflow run deploy.yml` -- esperado: redeploy manual verde
+
+## Preguntas abiertas
+- Q1: release-please crea el tag a través de la API de releases de GitHub; creo (sin verificar) que queda liviano, no anotado, y C2 pide anotado. Aceptar el tag de release-please y ajustar C2 / agregar un paso que recree el tag anotado tras la release. Recomendada: aceptar y ajustar C2, porque recrear el tag agrega permisos de escritura y un paso frágil sin beneficio práctico; se decide con el resultado de V5.
+
+## Referencias
+- [002] research (versiones y OIDC): `.agents/working-progress/items/002-research-stack-deploy-aws/research.md`
+- [release-please-action](https://github.com/googleapis/release-please-action)
+- [Configuring OpenID Connect in AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
+- [004], [006], [008]
