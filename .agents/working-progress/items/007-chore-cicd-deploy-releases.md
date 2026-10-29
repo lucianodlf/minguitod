@@ -19,7 +19,7 @@ closed:
 # [007] CI/CD con deploy por OIDC y releases vX.Y.Z
 
 ## Contexto
-Con la infra de [006] creada, el deploy pasa a GitHub Actions sin access keys (OIDC con `aws-actions/configure-aws-credentials`) y las versiones se generan con release-please desde Conventional Commits (convención `wp conv versionado`: SemVer, tag `vX.Y.Z`, Keep a Changelog). Versiones latest al 2026-10-28 en `.agents/working-progress/items/002-research-stack-deploy-aws/research.md`.
+Con la infra de [006] creada, el deploy pasa a GitHub Actions sin access keys (OIDC con `aws-actions/configure-aws-credentials`) y las versiones se generan con release-please desde Conventional Commits (convención `wp conv versionado`: SemVer, tag `vX.Y.Z`, Keep a Changelog). Versiones latest al 2026-10-28 en `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md`.
 
 ## Alcance
 1. `.github/workflows/ci.yml`: actualizar acciones (checkout v7, setup-node v7, pnpm/action-setup v6), mismo orden lint, typecheck, test:ci, build.

@@ -2,7 +2,7 @@
 id: "004"
 title: Limpieza del repo y reconciliación del remoto
 type: chore
-status: verify          # backlog | todo | doing | verify | done | blocked | dropped
+status: done            # backlog | todo | doing | verify | done | blocked | dropped
 priority: alta          # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: S                 # S = 1 sesión | M = 2-3 | L = épica
 parent: "003"
@@ -13,13 +13,13 @@ sessions: 1             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-10-28
 updated: 2026-10-28
-closed:
+closed: 2026-10-28
 ---
 
 # [004] Limpieza del repo y reconciliación del remoto
 
 ## Contexto
-`main` está 6 commits adelante de `origin/main` y divergió de `~/Projects/notesmd/` (ver [001] C2); sin resolverlo no se puede pushear ni correr el deploy por Actions. Además quedan restos de herramientas y documentos desconectados del stack, detallados en `.agents/working-progress/items/002-research-stack-deploy-aws/research.md` (Estado del repo).
+`main` está 6 commits adelante de `origin/main` y divergió de `~/Projects/notesmd/` (ver [001] C2); sin resolverlo no se puede pushear ni correr el deploy por Actions. Además quedan restos de herramientas y documentos desconectados del stack, detallados en `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` (Estado del repo).
 
 ## Alcance
 1. Reconciliar con `origin/main` y `~/Projects/notesmd/` (traer logo, `icon.svg` y lo que corresponda del README) y decidir el nombre del repo remoto (`notesmd` o renombrar a `minguitod`).
@@ -41,10 +41,14 @@ closed:
 
 ## Verificación
 <!-- La completa el agente al pasar a verify. -->
-Veredicto: partial
-- Evidencia: `git merge origin/main` resuelto (código de `src/` y `docs/ROADMAP.md` con la versión de MinguitoD, `src/app/icon.svg` y logo traídos); `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` pasa (40 tests). C1: `main` contiene `origin/main`, por lo que el push es fast-forward (no se ejecutó el push).
+Veredicto: verified
+- Evidencia: `git merge origin/main` resuelto (código de `src/` y `docs/ROADMAP.md` con la versión de MinguitoD, `src/app/icon.svg` y logo traídos); `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` pasa (40 tests). C1: `git push origin main` ejecutado, `20b611d..0b25101  main -> main` (fast-forward).
 - Señales de desvío: el header con logo y los ajustes responsive de `origin/main` no se aplicaron (código de la app, fuera de alcance); quedaron en `.agents/working-progress/INBOX.md`. Sin tests tocados.
-- Pendiente manual (usuario): hacer `git push` y retirar el proyecto de Vercel en el dashboard; renombrar el repo a `minguitod` en GitHub si se quiere (ver `.agents/working-progress/knowledge/decisions.md`).
+- Pendiente manual (usuario): retirar el proyecto de Vercel en el dashboard (el agente no pudo: pide login); renombrar el repo a `minguitod` en GitHub si se quiere, antes de [007] (ver `.agents/working-progress/knowledge/decisions.md`).
 
 ## Cierre
-<!-- La completa /wp-done: 2-3 líneas, commits, knowledge actualizado, futures. -->
+Repo reconciliado con `origin/main` y `~/Projects/notesmd/`, restos de herramientas y workflows de Claude quitados, README y CHANGELOG como MinguitoD, y `main` pusheado a `origin/main` en fast-forward.
+Commits: `552a149` (alta del ítem) y `a7f538e` (limpieza y reconciliación; sin trailer `Item:`).
+Knowledge: decisiones del repo remoto y de las investigaciones ya registradas en `.agents/working-progress/knowledge/decisions.md`.
+Futures: nada (`chore`).
+Pendiente al cerrar: retiro del proyecto de Vercel y renombrado del repo, ambos manuales del usuario.

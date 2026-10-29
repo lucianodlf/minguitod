@@ -19,7 +19,7 @@ closed:
 # [003] Despliegue en AWS con CI/CD y releases
 
 ## Contexto
-Llevar MinguitoD, con las features actuales, a AWS como demo de portfolio a costo cero: sitio estático en S3 + CloudFront con CDK, subdominio `minguitod.demo.lucianodlf.com.ar` en Cloudflare, deploy por GitHub Actions con OIDC y releases `vX.Y.Z`. La investigación y las decisiones están en [002] (`.agents/working-progress/items/002-research-stack-deploy-aws/research.md`). La demo de Vercel y los workflows de Claude se retiran.
+Llevar MinguitoD, con las features actuales, a AWS como demo de portfolio a costo cero: sitio estático en S3 + CloudFront con CDK, subdominio `minguitod.demo.lucianodlf.com.ar` en Cloudflare, deploy por GitHub Actions con OIDC y releases `vX.Y.Z`. La investigación y las decisiones están en [002] (`.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md`). La demo de Vercel y los workflows de Claude se retiran.
 
 ## Intención original
 1. Apruebo

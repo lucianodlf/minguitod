@@ -1,32 +1,31 @@
 ---
 updated: 2026-10-28
-focus: ["003", "002"]
+focus: ["003", "004", "002", "005"]
 ---
 
 # Estado
 
 ## Foco
-- [003] Despliegue en AWS con CI/CD y releases (backlog, 1 de 6 hijos en verify)
-- [002] Stack y despliegue en AWS free tier (verify)
+- [003] Despliegue en AWS con CI/CD y releases (backlog, 2 de 6 hijos cerrados: [004], y la investigación [002])
+- [005] Herramientas de agentes del proyecto (doing, con cambios sin commitear en `package.json`, `.mcp.json`, `AGENTS.md` y `.claude/settings.json`)
 
 ## Último hecho
-- [002] Investigación terminada en `.agents/working-progress/items/002-research-stack-deploy-aws/research.md`. Resultado: sitio estático en S3 y CloudFront con CDK, deploy desde GitHub Actions sin claves guardadas, releases con release-please; la pre-investigación tenía datos corregidos.
-- Épica [003] aprobada con hijos [004] a [008]. Decisiones en `.agents/working-progress/knowledge/decisions.md`.
-- Cloudflare relevado en `~/Projects/odoo/poliedrica-catalogo`. Se suman better-auth, la documentación de Cloudflare e impeccable a [005].
+- [002] cerrado con `/wp-done`: la referencia a `_scratch/` se resolvió moviendo la pre-investigación a la carpeta de detalle del ítem. Futures: nada. Cosecha: nada, las decisiones ya estaban en `.agents/working-progress/knowledge/decisions.md`.
+- [004] cerrado (forzado): `main` pusheado a `origin/main` en fast-forward (`20b611d..0b25101`).
 
 ## Próximo paso
-- Empezar [004]: limpieza del repo y reconciliación del remoto, que hoy bloquea cualquier push.
-- Después `/wp-plan 006` y `/wp-plan 007`.
+- Terminar [005] y pasarlo a `verify`.
+- `/wp-plan 006` y `/wp-plan 007`.
+- Renombrar el repo a `minguitod` en GitHub antes de [007] si se quiere (badge de CI y OIDC dependen del nombre).
 
 ## Esperando tu decisión
-- Aceptar [002] con `/wp-done 002`.
 - Pasar la cuenta de AWS de Free plan a Paid plan antes de los 6 meses (criterio C3 de [006]).
 - Backend, login y multiusuario: a confirmar, entrada en `.agents/working-progress/INBOX.md`.
 
 ## Verificación manual pendiente
-- Dar de baja el proyecto en el panel de Vercel ([004]).
+- Dar de baja el proyecto en el panel de Vercel ([004]; Vercel pide login y no pude hacerlo).
 
 ## Futures
-- Sin ítems cerrados todavía.
+- Últimos 2 cerrados: 0 feat, 2 refactor/chore/fix.
 
 <!-- wp:status -->

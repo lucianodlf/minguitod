@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+@AGENTS.md
+
 ## Proyecto: NotesMD
 
 Notes app, local-first (no backend), 100% client-side (`'use client'`). Markdown editing, fuzzy search, IndexedDB persistence.
@@ -11,7 +13,7 @@ Notes app, local-first (no backend), 100% client-side (`'use client'`). Markdown
 | Capa | Tecnología |
 |---|---|
 | Runtime | Node.js v22+ + **pnpm** |
-| Framework | Next.js 16 + React 19 + TypeScript 5.9 |
+| Framework | Next.js 16.4 + React 19 + TypeScript 5.9 |
 | Estado global | Zustand v5 |
 | Markdown | **markdown-it** (único parser, `html: false`) |
 | Búsqueda | **Fuse.js** (fuzzy, pesos: title 0.5, body 0.3) |
@@ -77,13 +79,15 @@ Para cualquier duda de API, configuración o versión de las librerías del stac
 | markdown-it | `/markdown-it/markdown-it` | https://context7.com/markdown-it/markdown-it |
 | Fuse.js | `/krisk/fuse` | https://context7.com/krisk/fuse |
 | Jest | `/jestjs/jest` | https://context7.com/jestjs/jest |
-| Playwright | `/microsoft/playwright` | https://context7.com/microsoft/playwright |
-| Supabase | `/supabase/supabase` | https://context7.com/supabase/supabase |
 | Tailwind CSS | `/tailwindlabs/tailwindcss.com` | https://context7.com/tailwindlabs/tailwindcss.com |
 | Radix UI | `/radix-ui/website` | https://context7.com/radix-ui/website |
 | shadcn/ui | `/websites/ui_shadcn` | https://context7.com/websites/ui_shadcn |
 | CodeMirror autocomplete | `/codemirror/autocomplete` | https://context7.com/codemirror/autocomplete |
 | Obsidian (formato de links) | `/obsidianmd/obsidian-developer-docs` | https://context7.com/obsidianmd/obsidian-developer-docs |
+| AWS CDK | `/aws/aws-cdk` | https://context7.com/aws/aws-cdk |
+| Cloudflare | `/cloudflare/cloudflare-docs` | https://context7.com/cloudflare/cloudflare-docs |
+| better-auth | `/better-auth/better-auth` | https://context7.com/better-auth/better-auth |
+| impeccable | `/pbakaus/impeccable` | https://context7.com/pbakaus/impeccable |
 
 ## Decisiones clave
 
@@ -93,3 +97,21 @@ Para cualquier duda de API, configuración o versión de las librerías del stac
 - **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. `.agents/working-progress/knowledge/research-ui-supabase-features.md` contiene la investigación de migración UI (Radix/shadcn), Supabase y features propuestas. No existe `TECHNICAL_DOCUMENTATION.md`.
 - **Package manager:** solo pnpm. Lockfile: `pnpm-lock.yaml`.
 - Ignorar `.kilocode/` — es boilerplate de un template genérico (menciona Bun, no aplica a este stack).
+
+## AWS (Agent Toolkit)
+
+Rules oficiales de `aws/agent-toolkit-for-aws` (`rules/aws-agent-rules.md`), aplican con el plugin `aws-core` (MCP `aws-mcp`). Si contradicen este archivo, gana este archivo.
+
+- Prefer the AWS MCP Server for AWS interactions: it provides sandboxed execution, observability, and audit logging. If unavailable, use the AWS CLI directly.
+- For any AWS task or question (building, configuring, migrating, debugging, or operating a service, writing SDK code, authoring CDK/CloudFormation, or answering how a service works), first call `aws___search_documentation` with topic `agent_skills` and load the matching skill with `aws___retrieve_skill`. Do this even when you believe you know the answer. Prefer the skill's guidance over general knowledge. Skip it only for work that does not involve AWS.
+- When uncertain about specific AWS details (API parameters, permissions, limits, error codes), verify against documentation rather than guessing. State uncertainty explicitly if you cannot confirm.
+- Before reporting a count, a total, or that something does not exist, read every page of the results and search every Region and scope where it could be. If you could not, say the result is partial and name what you checked.
+- To say what a system currently does, read what the runtime uses: the completed deployment, the alias or version that is invoked, the template the stack is running. A newer stored version, a draft, or a description field is not evidence of live behavior.
+- Present a cause as confirmed only if data, configuration, or logs you read show it. Label anything else as unverified, and say what you would check next.
+- When the user asks a specific question or names a suspected cause, confirm or rule out each cause they raised, and do not offer alternatives your evidence does not support.
+- When creating infrastructure, prefer infrastructure-as-code (AWS CDK or CloudFormation) over direct CLI commands.
+- When working with infrastructure, follow AWS Well-Architected Framework principles.
+- Do not use em dashes in AWS resource names or descriptions. Use hyphens instead.
+- Before deciding the AWS account can't hold what the request asks for, look: list the places it could live (S3 buckets, databases, log groups) and read what is there.
+- Don't conclude that records are missing from metadata (a creation date, a stored-bytes count) or from one query that failed or came back empty. Read the records another way, across the full time range, before reporting them absent.
+- Secrets: MUST load the `aws-secrets-manager` skill first for any secret, credential, API key, token, or password task. MUST NOT call `secretsmanager get-secret-value` or `batch-get-secret-value`, and MUST NOT hit the Secrets Manager Agent daemon directly. MUST use `{{resolve:secretsmanager:secret-id:SecretString:json-key}}` with `asm-exec` so the secret resolves at runtime without entering context.

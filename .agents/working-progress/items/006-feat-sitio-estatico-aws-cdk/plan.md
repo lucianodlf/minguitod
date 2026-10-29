@@ -72,6 +72,6 @@ Dejar `https://minguitod.demo.lucianodlf.com.ar` sirviendo el export estático d
 - [ ] V8 Pendiente manual (usuario), en el navegador sobre la URL final: crear, editar y buscar con Ctrl+K una nota; cambiar el tema; recargar en `/settings/` sin 404 (cubre C4)
 
 ## Referencias
-- [002] `.agents/working-progress/items/002-research-stack-deploy-aws/research.md` (secciones Frameworks e IaC, Aclaraciones del usuario)
+- [002] `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` (secciones Frameworks e IaC, Aclaraciones del usuario)
 - [005] perfil de AWS CLI y MCP de Cloudflare; [007] consume los outputs y el rol
 - CDK API: `aws_cloudfront.Function`, `aws_iam.OidcProviderNative`, `aws_iam.OpenIdConnectPrincipal` (Context7 `/websites/aws_amazon_cdk_api_v2`, consultado 2026-10-28)

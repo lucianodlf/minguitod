@@ -28,7 +28,7 @@ CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + Cl
 - `CHANGELOG.md` -- Keep a Changelog; lo deja listo [004], release-please lo continúa
 - `.nvmrc` -- Node 22.13.0, lo usa setup-node
 - `infra/` -- de [006]: rol OIDC, bucket y distribución (sus outputs alimentan las variables)
-- `.agents/working-progress/items/002-research-stack-deploy-aws/research.md` -- versiones latest al 2026-10-28
+- `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` -- versiones latest al 2026-10-28
 
 ## Pasos
 ### F1: CI
@@ -62,7 +62,7 @@ CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + Cl
 - Q1: release-please crea el tag a través de la API de releases de GitHub; creo (sin verificar) que queda liviano, no anotado, y C2 pide anotado. Aceptar el tag de release-please y ajustar C2 / agregar un paso que recree el tag anotado tras la release. Recomendada: aceptar y ajustar C2, porque recrear el tag agrega permisos de escritura y un paso frágil sin beneficio práctico; se decide con el resultado de V5.
 
 ## Referencias
-- [002] research (versiones y OIDC): `.agents/working-progress/items/002-research-stack-deploy-aws/research.md`
+- [002] research (versiones y OIDC): `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md`
 - [release-please-action](https://github.com/googleapis/release-please-action)
 - [Configuring OpenID Connect in AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 - [004], [006], [008]

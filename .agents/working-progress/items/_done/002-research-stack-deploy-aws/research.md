@@ -65,7 +65,7 @@ Decidir cómo desplegar en AWS el conjunto actual de features (notas locales en 
 - `shadcn` y `components.json` sí se usan (`@import "shadcn/tailwind.css"` en `src/app/globals.css`). Estado: verified
 - `main` está 6 commits adelante de `origin/main` y divergió de `~/Projects/notesmd/` (INBOX y [001] C2): un push no sería fast-forward. El deploy por Actions depende de resolverlo. Estado: verified
 
-### Validación de la pre-investigación (`.agents/working-progress/_scratch/pre-research-new-deploy.md`)
+### Validación de la pre-investigación (`.agents/working-progress/items/_done/002-research-stack-deploy-aws/inputs/pre-research-new-deploy.md`)
 | Afirmación | Resultado |
 |---|---|
 | S3 + CloudFront para el frontend | Confirmada. Falta OAC, bucket privado y CloudFront Function para rutas de Next. |

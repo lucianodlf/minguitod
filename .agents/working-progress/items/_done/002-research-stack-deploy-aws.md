@@ -2,7 +2,7 @@
 id: "002"
 title: Stack y despliegue en AWS free tier
 type: research
-status: verify          # backlog | todo | doing | verify | done | blocked | dropped
+status: done            # backlog | todo | doing | verify | done | blocked | dropped
 priority: alta          # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: S                 # S = 1 sesión | M = 2-3 | L = épica
 parent: "003"
@@ -13,13 +13,13 @@ sessions: 1             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-10-28
 updated: 2026-10-28
-closed:
+closed: 2026-10-28
 ---
 
 # [002] Stack y despliegue en AWS free tier
 
 ## Contexto
-MinguitoD es 100% client-side (IndexedDB, sin backend) y hoy su demo vive en Vercel (`notesmd-navy.vercel.app`). El usuario quiere desplegarlo en AWS como stack de ejemplo para portfolio, a costo cero con free tier, con IaC, GitHub Actions, releases `vX.Y.Z` y herramientas oficiales de agentes (plugins, MCP, skills) instaladas en el proyecto. Hay una pre-investigación de otro agente (`.agents/working-progress/_scratch/pre-research-new-deploy.md`) que hay que validar y criticar. Esta investigación decide la arquitectura y la división en ítems; la implementación hasta ver la app online con las features actuales va en ítems hijos.
+MinguitoD es 100% client-side (IndexedDB, sin backend) y hoy su demo vive en Vercel (`notesmd-navy.vercel.app`). El usuario quiere desplegarlo en AWS como stack de ejemplo para portfolio, a costo cero con free tier, con IaC, GitHub Actions, releases `vX.Y.Z` y herramientas oficiales de agentes (plugins, MCP, skills) instaladas en el proyecto. Hay una pre-investigación de otro agente (`.agents/working-progress/items/_done/002-research-stack-deploy-aws/inputs/pre-research-new-deploy.md`) que hay que validar y criticar. Esta investigación decide la arquitectura y la división en ítems; la implementación hasta ver la app online con las features actuales va en ítems hijos.
 
 ## Intención original
 # Objetivo general
@@ -61,9 +61,12 @@ Luego de investigar, dame tu informe de research y propuesta generando un nuevo 
 ## Verificación
 <!-- La completa el agente al pasar a verify. -->
 Veredicto: verified
-- Evidencia: `.agents/working-progress/items/002-research-stack-deploy-aws/research.md` con fuentes consultadas el 2026-10-28; build estático probado (`output: "export"`, 3,2 MB, config restaurada); el usuario aprobó la épica [003] el 2026-10-28.
+- Evidencia: `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` con fuentes consultadas el 2026-10-28; build estático probado (`output: "export"`, 3,2 MB, config restaurada); el usuario aprobó la épica [003] el 2026-10-28.
 - Señales de desvío: ninguna.
 - Pendiente manual (usuario): decidir el paso a Paid plan (queda como C3 de [006]).
 
 ## Cierre
-<!-- La completa /wp-done: 2-3 líneas, commits, knowledge actualizado, futures. -->
+Investigación entregada en `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md`: sitio estático en S3 privado y CloudFront con CDK, deploy por GitHub Actions con OIDC, releases con release-please. Pre-investigación validada punto por punto y movida a `.agents/working-progress/items/_done/002-research-stack-deploy-aws/inputs/pre-research-new-deploy.md`; la épica [003] con sus hijos fue aprobada.
+Commits: `552a149` (alta de ítems de la épica); la investigación no tiene commits propios con trailer `Item: 002`.
+Knowledge: nada nuevo, las decisiones ya están en `.agents/working-progress/knowledge/decisions.md`.
+Futures: nada (`research`).
