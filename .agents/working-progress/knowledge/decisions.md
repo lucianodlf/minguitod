@@ -1,0 +1,4 @@
+# Decisiones
+
+- 2026-10-28 [002] Hosting estático en S3 privado + CloudFront (OAC) con AWS CDK en TypeScript, subdominio `minguitod.demo.lucianodlf.com.ar` en Cloudflare, deploy por GitHub Actions con OIDC y releases con release-please. Por qué: la app no usa server features y compila estática; costo cero con Always Free; IaC oficial en el mismo lenguaje. Alternativas: Amplify Hosting (free tier temporal), OpenNext/SST (SSR innecesario), Serverless Framework v4 (login obligatorio), Supabase (pausa tras 1 semana), seguir en Vercel (no es AWS).
+- 2026-10-28 [002] Lambda, DynamoDB y auth diferidos hasta una feature que los necesite; si entran, Lambda Function URL en vez de API Gateway (API Gateway no es Always Free). Por qué: las features actuales son local-first. Alternativas: API Gateway HTTP API, Express + serverless-http.

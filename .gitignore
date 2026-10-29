@@ -40,3 +40,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .gitnexus
+.agents/working-progress/_scratch/
