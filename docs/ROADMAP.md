@@ -18,7 +18,7 @@ Registro de mejoras futuras y decisiones pendientes. Agregar ítems cuando surja
 ## Infraestructura
 
 - [ ] Tests de componentes React (NoteCard, SearchModal, NoteEditor con mock de CodeMirror)
-- [x] CI/CD con GitHub Actions (ver `docs/research-ci-cd-github-actions.md`)
+- [x] CI/CD con GitHub Actions (ver `.agents/working-progress/knowledge/research-ci-cd-github-actions.md`)
 
 ---
 

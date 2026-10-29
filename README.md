@@ -1,4 +1,4 @@
-# NotesMD
+# MinguitoD
 
 [![CI](https://github.com/lucianodlf/notesmd/actions/workflows/ci.yml/badge.svg)](https://github.com/lucianodlf/notesmd/actions/workflows/ci.yml)
 [![Node.js](https://img.shields.io/badge/node-v22.13.0-brightgreen?logo=nodedotjs)](https://nodejs.org/)
@@ -6,11 +6,13 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-Aplicación web para tomar notas en Markdown con búsqueda inteligente y guardado automático. Construida con Next.js 16, React 19, CodeMirror 6 y Tailwind CSS 4.
+Aplicación web para tomar notas en Markdown con búsqueda fuzzy y guardado automático, local-first y sin backend. Evolución de NotesMD, construida con Next.js 16, React 19, CodeMirror 6 y Tailwind CSS 4.
 
-(Proyecto para explorar programación con agentes IA)
+- Inspiración: Google Keep, pero a medida (le sobran cosas y le faltan otras).
+- Proyecto para explorar el desarrollo con agentes IA.
 
-**[→ Demo en vivo](https://notesmd-navy.vercel.app)**
+Despliegue en AWS (S3 + CloudFront): en preparación.
+
 ---
 
 ## Características
@@ -36,7 +38,7 @@ Aplicación web para tomar notas en Markdown con búsqueda inteligente y guardad
 | Búsqueda | Fuse.js 7 (fuzzy, pesos: title 0.5, body 0.3) |
 | Persistencia | IndexedDB via `idb` |
 | Editor | CodeMirror 6 |
-| CSS | Tailwind CSS 4 + @tailwindcss/typography |
+| CSS | Tailwind CSS 4 + @tailwindcss/typography + shadcn/ui |
 | Tests | Jest 29 + Testing Library |
 
 ---
@@ -53,7 +55,7 @@ Aplicación web para tomar notas en Markdown con búsqueda inteligente y guardad
 ```bash
 # Clonar el repositorio
 git clone https://github.com/lucianodlf/notesmd.git
-cd notesmd
+cd notesmd  # repo remoto aún llamado notesmd
 
 # Instalar dependencias
 pnpm install
@@ -89,6 +91,7 @@ src/
 │   ├── layout.tsx         # Root layout
 │   └── globals.css        # Estilos globales + tokens CSS
 ├── components/
+│   ├── ui/                # Componentes shadcn/ui
 │   ├── NoteCard.tsx       # Tarjeta de nota
 │   ├── NoteEditor.tsx     # Editor CodeMirror + preview markdown
 │   └── SearchModal.tsx    # Modal de búsqueda fuzzy
@@ -102,7 +105,7 @@ src/
 __tests__/lib/             # Tests Jest
 docs/
 ├── ROADMAP.md             # Mejoras futuras planificadas
-└── research-ci-cd-github-actions.md
+└── assets/                # Logo
 ```
 
 ---
@@ -138,7 +141,6 @@ Las mejoras planificadas están documentadas en [docs/ROADMAP.md](./docs/ROADMAP
 - Sistema de tags/etiquetas
 - Export/Import de notas (JSON, Markdown)
 - Tests de componentes React
-- CI/CD con GitHub Actions
 - Soporte HTML en editor con DOMPurify
 - Integracion RAG, Ask IA
 - Backend Supabase (test otras alternativas)

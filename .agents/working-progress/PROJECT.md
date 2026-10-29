@@ -31,8 +31,8 @@ Tomar notas rápidas en Markdown con búsqueda fuzzy y guardado automático, aju
 ## Estructura del producto
 - `src/lib/`: dominio (types, db, store, search, markdown).
 - `src/components/` y `src/components/ui/` (shadcn/ui): UI.
-- `docs/`: `ROADMAP.md` (mejoras previas), `research-ui-supabase-features.md` (propuesta de fases), `research-ci-cd-github-actions.md`.
-- `.agents/working-context/`: `research.md` (alineación de stack de NotesMD, feb-2026, histórico) y `ROADMAP-generalista-ideas.md` (ideas de otro agente, sin revisar).
+- `docs/`: `ROADMAP.md` (mejoras previas) y `assets/` (logo).
+- `.agents/working-progress/knowledge/`: `research-ui-supabase-features.md` (propuesta de fases) y `research-ci-cd-github-actions.md` (investigaciones de proceso).
 
 <!-- Carpetas principales del repo y qué contienen. Solo lo que no se deduce mirando. -->
 

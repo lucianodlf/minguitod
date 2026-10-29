@@ -26,3 +26,6 @@ Los dos directorios comparten remoto (`origin/main`) y divergieron desde `ba9a41
 - `.agents/working-context/research.md` es del inicio de NotesMD (2026-02-24, alineación de stack: Bun a pnpm, Vitest a Jest, markdown-it). No es del fork; sus 16 fases están casi todas marcadas hechas. Solo queda `2.9` sin tildar (verificación visual manual).
 - El tema por defecto pasó a `system` y el script anti-FOUC usa `localStorage`, pero `research.md` §7 y el CHANGELOG (`Added`) aún describen el pre-init leyendo IndexedDB. Revisar `CHANGELOG.md`.
 - `wp strays` marca `.claude/worktrees/` y `.swc/` como sin trackear hace más de 14 días: agregarlos a `.gitignore` o borrarlos.
+
+## Diferido de [004] (2026-10-28)
+- `origin/main` traía cambios de UI que no se aplicaron en el merge (resueltos con la versión shadcn de MinguitoD): logo SVG y título `notes md` en el header de `src/app/page.tsx`, y ajustes responsive (header compacto, editor a pantalla completa en móvil) en `src/app/page.tsx` y `src/components/NoteEditor.tsx`. Recuperables con `git show 20b611d -- src/app/page.tsx src/components/NoteEditor.tsx`. Es código de la app: fuera del alcance de [004].

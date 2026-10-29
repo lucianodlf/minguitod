@@ -90,6 +90,6 @@ Para cualquier duda de API, configuración o versión de las librerías del stac
 - **Markdown-it** es el único parser de markdown. No usar `react-markdown` ni `marked`.
 - **XSS:** `html: false` en markdown-it es suficiente en esta etapa. Si se necesita `html: true`, implementar DOMPurify.
 - **Tests:** `jest.config.js` usa `next/jest` — no requiere configuración adicional para path aliases ni transforms. Tests en `__tests__/lib/`.
-- **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. `docs/research-ui-supabase-features.md` contiene la investigación de migración UI (Radix/shadcn), Supabase y features propuestas. No existe `TECHNICAL_DOCUMENTATION.md`.
+- **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. `.agents/working-progress/knowledge/research-ui-supabase-features.md` contiene la investigación de migración UI (Radix/shadcn), Supabase y features propuestas. No existe `TECHNICAL_DOCUMENTATION.md`.
 - **Package manager:** solo pnpm. Lockfile: `pnpm-lock.yaml`.
 - Ignorar `.kilocode/` — es boilerplate de un template genérico (menciona Bun, no aplica a este stack).
