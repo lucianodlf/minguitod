@@ -31,6 +31,8 @@ El usuario quiere plugins, MCP y skills oficiales instalados solo en este proyec
 
 ## Criterios de aceptación
 - [ ] C1 `claude mcp list` muestra `aws-mcp` y los MCP de Cloudflare configurados a nivel proyecto, y responden (listar regiones AWS; consultar la zona `lucianodlf.com.ar`).
+>cm El proceso no se completo adecuadamente porque falto instalacion de AWS CLI y el setup de Agent Tololkit. se tuvo que realizar al verificar que este punto porque falta en CLI
+> resp: Confirmado. El CLI y el setup del Agent Toolkit se hicieron el 2026-10-29 (ver `## Registro de setup del Agent Toolkit (2026-10-29)` al final de este ítem). C1 sigue abierto: la zona no se pudo consultar por `OptInRequired` (registro de la cuenta incompleto) y quedó un `aws-mcp` duplicado (usuario + plugin) por resolver.
 - [x] C2 Ninguna configuración nueva en `~/.claude/` (todo en `.claude/settings.json` o `.mcp.json` del proyecto).
 - [x] C3 Next 16.4.x con `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` pasando.
 
@@ -67,3 +69,44 @@ Riesgos y cosas sin revisar:
 - No hice commit.
 - No verifiqué el library ID de better-auth; lo tomé tal cual del ítem.
 - Hay cambios en `.agents/working-progress/` (002 borrado, INBOX, planes de 006 y 007) que no hice yo en esta sesión; conviene revisarlos antes de commitear.
+
+## Registro de setup del Agent Toolkit (2026-10-29)
+
+Setup del Agent Toolkit siguiendo `https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/setup-instructions/setup.md`. Las regiones se listaron con la API de Account. La zona `lucianodlf.com.ar` no se pudo consultar: la cuenta todavía no completó el registro.
+
+**Setup del Agent Toolkit**
+- Instalé AWS CLI 2.39.1 y el login del perfil `lucianodlf` funcionó (región `us-east-1`).
+- El wizard instaló 24 skills y escribió `aws-mcp` en `~/.claude.json` y `~/.gemini/settings.json`. A ambas entradas les agregué `AWS_MCP_PROXY_PROFILES=lucianodlf` y dejé backups `*.bak-aws-setup`.
+- El paso 7 (rules) ya estaba hecho en `CLAUDE.md`, con las rules `aws-agent-rules`, así que no lo repetí.
+
+**Regiones** (`aws account list-regions`)
+- Habilitadas por defecto (17): `ap-northeast-1`, `ap-northeast-2`, `ap-northeast-3`, `ap-south-1`, `ap-southeast-1`, `ap-southeast-2`, `ca-central-1`, `eu-central-1`, `eu-north-1`, `eu-west-1`, `eu-west-2`, `eu-west-3`, `sa-east-1`, `us-east-1`, `us-east-2`, `us-west-1`, `us-west-2`.
+- Deshabilitadas (18): `af-south-1`, `ap-east-1`, `ap-east-2`, `ap-south-2`, `ap-southeast-3` a `ap-southeast-7`, `ca-west-1`, `eu-central-2`, `eu-south-1`, `eu-south-2`, `il-central-1`, `me-central-1`, `me-south-1`, `mx-central-1`.
+
+**Zona `lucianodlf.com.ar`:** `route53 list-hosted-zones` y `ec2 describe-regions` fallan con `OptInRequired` ("needs a subscription for the service"). Eso coincide con los pasos de registro que el usuario dijo que le faltaban. Cuando los complete, se reintenta. Hoy no se puede confirmar si la zona existe.
+
+**Pendiente**
+- **Reiniciar Claude Code:** el `aws-mcp` de esa sesión seguía con credenciales viejas. Hasta entonces se usó el CLI.
+- **Root:** el perfil autentica como `arn:aws:iam::088912425790:root`. Conviene crear un usuario IAM o de Identity Center antes de operar.
+- **PATH:** sigue sin persistirse en `~/.zshrc`, porque el sistema bloqueó la edición.
+- **`aws-mcp` duplicado:** la entrada nueva de `~/.claude.json` convive con la del plugin `aws-core`. Tras reiniciar, `claude mcp list` mostrará si hay conflicto.
+
+## Verificación pendiente para la próxima sesión (2026-10-29)
+
+**Aplicado hoy (limpieza del MCP duplicado y de lo global):**
+- `aws-mcp` del scope user eliminado de `~/.claude.json`. Quedó definido en scope local, solo para este proyecto, con el perfil explícito: `AWS_MCP_PROXY_PROFILES=lucianodlf` (`uvx mcp-proxy-for-aws@latest https://aws-mcp.us-east-1.api.aws/mcp`).
+- Borradas las 24 skills que dejó el wizard en `~/.claude/skills` y `~/.agents/skills` (las trae el plugin `aws-core`). No se tocó ninguna otra.
+- Quitada la entrada `aws-mcp` de `~/.gemini/settings.json`.
+- Corrección al registro anterior: el PATH no hacía falta, `~/.local/bin` ya estaba en el de zsh.
+
+**Falta (manual, no se puede desde la CLI):** en `/mcp`, apagar `plugin:aws-core:aws-mcp` para que no queden dos servidores. El plugin se mantiene solo por las skills.
+
+**A verificar al reiniciar:**
+1. `claude mcp list`: `aws-mcp` (local) conectado, `plugin:aws-core:aws-mcp` apagado, y ningún `aws-mcp` en scope user.
+2. Que el apagado del plugin quedó solo para este proyecto: en otro proyecto, `claude mcp list` no debe mostrar `aws-mcp`.
+3. Login y acceso: `aws sts get-caller-identity --profile lucianodlf`. Si venció, `aws login --profile lucianodlf`. Hay que revisarlo de nuevo porque el usuario está cambiando la configuración de la cuenta (habilitando una organización y acceso root centralizado), lo que puede cambiar la identidad con la que se autentica.
+4. Que el MCP responde con el perfil: `run_script` listando regiones y zonas de Route 53.
+5. Reintentar C1: `aws route53 list-hosted-zones` y la zona `lucianodlf.com.ar` (antes falló con `OptInRequired`; `aws account list-regions` sí funcionó).
+6. Si todo anda, borrar los backups `~/.claude.json.bak-aws-setup` y `~/.gemini/settings.json.bak-aws-setup`.
+
+**Intención para la próxima sesión (solo registro, sin acciones tomadas):** el usuario está aprendiendo AWS y no tiene claro cómo continuar. Necesita ayuda para aclarar el tipo de registro de la cuenta (experiencia nueva con proyecto vs avanzada) y cómo administrar usuarios, proyectos e IAM. Hoy se autentica como root (`arn:aws:iam::088912425790:root`); conviene definir con él un usuario o rol de trabajo antes de operar.
