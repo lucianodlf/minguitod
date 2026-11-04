@@ -113,3 +113,34 @@ describe('generateNotePreview', () => {
     expect(generateNotePreview('')).toBe('');
   });
 });
+
+describe('renderMarkdown plugins', () => {
+  it('renders task lists with source line numbers', () => {
+    const html = renderMarkdown('Lista\n\n- [ ] yerba\n- [x] azúcar');
+    expect(html).toContain('class="contains-task-list"');
+    expect(html).toContain('data-task-line="2"');
+    expect(html).toMatch(/data-task-line="3" checked/);
+    expect(html).not.toContain('[ ]');
+  });
+
+  it('renders #tags as links but not headings or code', () => {
+    const html = renderMarkdown('# Título\n\nhola #mate y `#no`');
+    expect(html).toContain('data-tag="mate"');
+    expect(html).not.toContain('data-tag="no"');
+    expect(html).toContain('<h1>Título</h1>');
+  });
+
+  it('renders wikilinks and marks missing targets', () => {
+    const html = renderMarkdown('[[Mate|el mate]] [[Nada]]', { wikilinkExists: (t) => t === 'Mate' });
+    expect(html).toContain('data-wikilink="Mate" data-missing="false">el mate</a>');
+    expect(html).toContain('data-wikilink="Nada" data-missing="true"');
+  });
+
+  it('escapes wikilink content', () => {
+    expect(renderMarkdown('[[<img src=x>]]')).not.toContain('<img');
+  });
+
+  it('opens external links in a new tab', () => {
+    expect(renderMarkdown('[x](https://example.com)')).toContain('target="_blank" rel="noopener noreferrer"');
+  });
+});

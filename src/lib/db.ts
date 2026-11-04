@@ -10,9 +10,11 @@ interface NotesDB extends DBSchema {
   };
   settings: {
     key: string;
-    value: AppSettings;
+    value: StoredSettings;
   };
 }
+
+type StoredSettings = AppSettings & { id: string };
 
 let dbInstance: IDBPDatabase<NotesDB> | null = null;
 
@@ -55,13 +57,33 @@ export async function deleteNote(id: string): Promise<void> {
   await db.delete('notes', id);
 }
 
+/** Escribe varias notas en una sola transacción (import, purga). */
+export async function saveNotes(notes: Note[]): Promise<void> {
+  if (notes.length === 0) return;
+  const db = await getDB();
+  const tx = db.transaction('notes', 'readwrite');
+  await Promise.all([...notes.map((n) => tx.store.put(n)), tx.done]);
+}
+
+/** Borra varias notas en una sola transacción (vaciar papelera). */
+export async function deleteNotes(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const db = await getDB();
+  const tx = db.transaction('notes', 'readwrite');
+  await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
+}
+
 // Settings operations
 export async function getSettings(): Promise<AppSettings | undefined> {
   const db = await getDB();
-  return db.get('settings', 'app-settings');
+  const stored = await db.get('settings', 'app-settings');
+  if (!stored) return undefined;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id, ...settings } = stored;
+  return settings;
 }
 
 export async function saveSettings(settings: AppSettings): Promise<void> {
   const db = await getDB();
-  await db.put('settings', { ...settings, id: 'app-settings' } as any);
+  await db.put('settings', { ...settings, id: 'app-settings' });
 }
