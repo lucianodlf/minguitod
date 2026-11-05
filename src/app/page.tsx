@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { LayoutGrid, List, Monitor, Moon, Palette, Plus, Search, Settings as SettingsIcon, Sun, Trash2, X } from 'lucide-react';
+import { LayoutGrid, List, Moon, Palette, Plus, Search, Settings as SettingsIcon, Sun, SunMoon, Trash2, X } from 'lucide-react';
 import { useNotesStore } from '@/lib/store';
 import { filterNotes } from '@/lib/notes';
 import { countTags } from '@/lib/tags';
@@ -62,6 +62,18 @@ export default function Home() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [toDelete, setToDelete] = useState<Note | null>(null);
+  // El cartel se "enciende" una sola vez por sesión (ver DESIGN.md › Neón)
+  const wordmarkDRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem('neon-lit')) {
+        sessionStorage.setItem('neon-lit', '1');
+        wordmarkDRef.current?.setAttribute('data-ignite', 'true');
+      }
+    } catch {
+      /* sin storage: el cartel queda encendido sin animación */
+    }
+  }, []);
 
   useEffect(() => {
     loadNotes();
@@ -154,19 +166,19 @@ export default function Home() {
   return (
     <div className="min-h-dvh bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-20 bg-background/95 supports-[backdrop-filter]:bg-background/85 supports-[backdrop-filter]:backdrop-blur">
+      <header className="sticky top-0 z-20 bg-background/95 supports-[backdrop-filter]:backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="MinguitoD, inicio">
             <Isotipo className="size-9" />
             <span className="hidden sm:block font-serif text-[1.45rem] font-bold tracking-[-0.02em] leading-none">
-              Minguito<span className="text-brand">D</span>
+              Minguito<span ref={wordmarkDRef} className="wordmark-d">D</span>
             </span>
           </Link>
 
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="mx-auto flex h-10 w-full max-w-xl items-center gap-3 rounded-xl bg-muted px-3.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="search-trigger mx-auto flex h-11 w-full max-w-xl items-center gap-3 rounded-xl bg-muted px-3.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Search className="size-4 shrink-0" />
             <span className="flex-1 truncate">Buscar en tus papelitos</span>
@@ -189,12 +201,13 @@ export default function Home() {
                 <List className="size-4" />
               </ToggleGroupItem>
             </ToggleGroup>
-            <Button variant="ghost" size="icon" onClick={cycleTheme} aria-label={`Tema ${themeLabel}. Cambiar tema`} title={`Tema ${themeLabel}`}>
+            <span aria-hidden className="mx-1 hidden h-5 w-px bg-border md:block" />
+            <Button variant="ghost" size="icon" className="touch-44" onClick={cycleTheme} aria-label={`Tema ${themeLabel}. Cambiar tema`} title={`Tema ${themeLabel}`}>
               {settings.theme === 'light' && <Sun className="size-[18px]" />}
               {settings.theme === 'dark' && <Moon className="size-[18px]" />}
-              {settings.theme === 'system' && <Monitor className="size-[18px]" />}
+              {settings.theme === 'system' && <SunMoon className="size-[18px]" />}
             </Button>
-            <Button variant="ghost" size="icon" asChild>
+            <Button variant="ghost" size="icon" className="touch-44" asChild>
               <Link href="/settings" aria-label="Configuración" title="Configuración">
                 <SettingsIcon className="size-[18px]" />
               </Link>
@@ -218,20 +231,20 @@ export default function Home() {
 
           {view === 'notes' && !isLoading && (
             <div className="mb-8">
-              <QuickCapture activeTag={activeTag} />
+              <QuickCapture activeTag={activeTag} className={settings.viewMode === 'grid' ? 'md:mx-0' : undefined} />
             </div>
           )}
 
           {/* Encabezado de la vista + filtros */}
           <div className="mb-4 flex min-h-9 flex-wrap items-center gap-2">
-            <h1 className="font-serif text-xl font-semibold tracking-[-0.02em]">{heading}</h1>
+            <h1 className="font-serif text-[1.6rem] leading-tight font-semibold tracking-[-0.02em]">{heading}</h1>
             {activeTag && (
               <Button variant="ghost" size="icon-sm" aria-label="Quitar filtro de etiqueta" title="Quitar filtro" onClick={() => setActiveTag(null)}>
                 <X className="size-4" />
               </Button>
             )}
             <div className="ml-auto flex items-center gap-1">
-              {view !== 'trash' && (
+              {view !== 'trash' && (visible.length > 0 || activeColor) && (
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant={activeColor ? 'secondary' : 'ghost'} size="sm" aria-label="Filtrar por color">
@@ -277,17 +290,21 @@ export default function Home() {
             <>
               {pinned.length > 0 && (
                 <section className="mb-8" aria-labelledby="fijadas">
-                  <h2 id="fijadas" className="mb-4 text-xs font-semibold text-muted-foreground">
+                  <h2 id="fijadas" className="mb-3 text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Fijadas
                   </h2>
                   {renderCards(pinned)}
                 </section>
               )}
               {others.length > 0 && (
-                <section aria-labelledby={pinned.length > 0 ? 'otras' : undefined} aria-label={pinned.length > 0 ? undefined : heading}>
-                  {pinned.length > 0 && (
-                    <h2 id="otras" className="mb-4 text-xs font-semibold text-muted-foreground">
+                <section aria-labelledby="otras">
+                  {pinned.length > 0 ? (
+                    <h2 id="otras" className="mb-3 text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                       Otras
+                    </h2>
+                  ) : (
+                    <h2 id="otras" className="sr-only">
+                      Todas las notas
                     </h2>
                   )}
                   {renderCards(others)}
@@ -366,7 +383,7 @@ function EmptyState({ view, filtered }: { view: NoteView; filtered: boolean }) {
       <div className="relative mb-6">
         <div
           className={cn(
-            'relative mx-auto max-w-xs rounded-2xl bg-card px-5 py-3 font-serif text-lg font-semibold text-foreground',
+            'globo-cartel mx-auto max-w-xs rounded-2xl bg-card px-5 py-3 font-serif text-lg font-semibold text-foreground',
             'border border-border shadow-[var(--shadow-lift)]',
             "after:absolute after:left-10 after:-bottom-[9px] after:size-4 after:rotate-45 after:bg-card after:border-b after:border-r after:border-border after:content-['']",
           )}
@@ -376,7 +393,11 @@ function EmptyState({ view, filtered }: { view: NoteView; filtered: boolean }) {
       </div>
       <Isotipo bare className="size-28" />
       <p className="mt-4 max-w-sm text-muted-foreground">
-        Escribí arriba o tocá <kbd className="rounded border border-border bg-muted px-1 font-mono text-xs">c</kbd>. Usá{' '}
+        Escribí arriba
+        <span className="pointer-coarse:hidden">
+          {' '}o apretá <kbd className="rounded border border-border bg-muted px-1 font-mono text-xs">c</kbd>
+        </span>
+        . Usá{' '}
         <code className="font-mono text-sm">#etiquetas</code>, <code className="font-mono text-sm">- [ ]</code> para checklists y{' '}
         <code className="font-mono text-sm">[[otra nota]]</code> para enlazar.
       </p>

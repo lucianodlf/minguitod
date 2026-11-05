@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Isotipo } from '@/components/Isotipo';
-import { SHORTCUTS } from '@/components/ShortcutsDialog';
+import { ShortcutList } from '@/components/ShortcutsDialog';
 import {
   Select,
   SelectContent,
@@ -42,7 +42,7 @@ function Row({ title, description, children, htmlFor }: { title: string; descrip
         <Label htmlFor={htmlFor} className="text-base font-semibold text-foreground">
           {title}
         </Label>
-        <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-0.5 text-sm text-pretty text-muted-foreground">{description}</p>
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -174,6 +174,8 @@ export default function SettingsPage() {
                 accept=".json,.md,.markdown,.txt,.zip,application/json,text/markdown,application/zip"
                 className="sr-only"
                 id="import-files"
+                tabIndex={-1}
+                aria-hidden="true"
                 onChange={(e) => handleImport(e.target.files)}
               />
               <Button variant="outline" disabled={importing} onClick={() => fileInputRef.current?.click()}>
@@ -189,20 +191,7 @@ export default function SettingsPage() {
 
         <section aria-labelledby="atajos">
           <h2 id="atajos" className="mb-3 font-serif text-lg font-semibold">Atajos de teclado</h2>
-          <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 rounded-xl border border-border bg-card p-5 text-sm">
-            {SHORTCUTS.map(({ keys, label }) => (
-              <div key={label + keys.join()} className="contents">
-                <dt>{label}</dt>
-                <dd className="flex justify-end gap-1">
-                  {keys.map((k) => (
-                    <kbd key={k} className="min-w-6 rounded-md border border-border bg-muted px-1.5 py-0.5 text-center font-mono text-xs">
-                      {k}
-                    </kbd>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ShortcutList className="rounded-xl border border-border bg-card p-5" />
         </section>
 
         <footer className="flex items-center gap-3 pt-2 text-sm text-muted-foreground">

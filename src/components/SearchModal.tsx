@@ -67,10 +67,10 @@ export function SearchModal({ onSelectNote }: SearchModalProps) {
           <CommandInput
             value={searchQuery}
             onValueChange={setSearchQuery}
-            placeholder="Buscar notas..."
+            placeholder="Buscar en tus papelitos…"
           />
           <CommandList className="max-h-[60dvh]">
-            <CommandEmpty>No se encontraron notas</CommandEmpty>
+            <CommandEmpty>Ningún papelito coincide.</CommandEmpty>
             <CommandGroup heading={searchQuery ? undefined : 'Recientes'}>
               {results.map((note) => (
                 <CommandItem

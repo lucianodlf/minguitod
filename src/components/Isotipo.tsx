@@ -1,4 +1,5 @@
 // Isotipo de MinguitoD: bombín con un papelito anotado en la cinta (ver DESIGN.md › Isotipo).
+// De noche (--iso-tile / --iso-stroke en globals.css) el azulejo es carbón y el bombín se contornea en papel.
 interface IsotipoProps {
   className?: string;
   /** Sin el fondo de papel (para usar sobre superficies propias). */
@@ -8,8 +9,11 @@ interface IsotipoProps {
 export function Isotipo({ className, bare = false }: IsotipoProps) {
   return (
     <svg viewBox="0 0 512 512" className={className} aria-hidden="true" focusable="false">
-      {!bare && <rect width="512" height="512" rx="112" fill="#f2ece0" />}
-      <g transform="translate(256 290) scale(1.1) rotate(-6) translate(-256 -290)">
+      {!bare && <rect width="512" height="512" rx="112" fill="var(--iso-tile, #f2ece0)" />}
+      <g
+        transform="translate(256 290) scale(1.1) rotate(-6) translate(-256 -290)"
+        style={{ stroke: 'var(--iso-stroke, none)', strokeWidth: 9, strokeLinejoin: 'round' }}
+      >
         <path d="M134 334 C134 186 184 128 256 128 C328 128 378 186 378 334 Z" fill="#1f1b16" />
         <path d="M178 214 C186 180 208 158 236 150" fill="none" stroke="#fffdf8" strokeOpacity=".3" strokeWidth="12" strokeLinecap="round" />
         <g transform="rotate(13 338 262)">

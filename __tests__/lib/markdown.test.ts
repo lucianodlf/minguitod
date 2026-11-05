@@ -144,3 +144,20 @@ describe('renderMarkdown plugins', () => {
     expect(renderMarkdown('[x](https://example.com)')).toContain('target="_blank" rel="noopener noreferrer"');
   });
 });
+
+describe('renderMarkdown › hideTrailingTags', () => {
+  it('omite el párrafo final si solo tiene etiquetas', () => {
+    const html = renderMarkdown('Texto\n\n#dev #minguitod', { hideTrailingTags: true });
+    expect(html).toContain('Texto');
+    expect(html).not.toContain('md-tag');
+  });
+
+  it('mantiene etiquetas mezcladas con texto', () => {
+    const html = renderMarkdown('Texto\n\nver #dev', { hideTrailingTags: true });
+    expect(html).toContain('md-tag');
+  });
+
+  it('sin la opción no omite nada', () => {
+    expect(renderMarkdown('Texto\n\n#dev')).toContain('md-tag');
+  });
+});

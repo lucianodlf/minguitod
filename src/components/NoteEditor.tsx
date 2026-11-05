@@ -1,11 +1,23 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, placeholder } from '@codemirror/view';
+import {
+  Decoration,
+  EditorView,
+  MatchDecorator,
+  ViewPlugin,
+  keymap,
+  lineNumbers,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  placeholder,
+  type DecorationSet,
+  type ViewUpdate,
+} from '@codemirror/view';
 import { EditorState, Prec } from '@codemirror/state';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
-import { defaultKeymap, history, historyKeymap, undo, redo } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentLess, indentMore, undo, redo } from '@codemirror/commands';
 import { syntaxHighlighting, HighlightStyle, bracketMatching } from '@codemirror/language';
 import { autocompletion, acceptCompletion, closeCompletion, completionKeymap, completionStatus } from '@codemirror/autocomplete';
 import { tags as t } from '@lezer/highlight';
@@ -42,6 +54,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -95,6 +108,27 @@ const baseTheme = EditorView.theme({
   '.cm-activeLine': { backgroundColor: 'transparent' },
   '.cm-placeholder': { color: 'var(--muted-foreground)' },
 });
+
+// #etiquetas en la fuente con el mismo rojo que en la vista previa
+const tagMatcher = new MatchDecorator({
+  regexp: /(?<=^|[\s(])#[\p{L}\p{N}_\-/]*\p{L}[\p{L}\p{N}_\-/]*/gu,
+  decoration: Decoration.mark({ class: 'cm-md-tag' }),
+});
+
+const tagHighlight = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = tagMatcher.createDeco(view);
+    }
+    update(update: ViewUpdate) {
+      this.decorations = tagMatcher.updateDeco(update, this.decorations);
+    }
+  },
+  { decorations: (v) => v.decorations },
+);
+
+const LIST_LINE = /^\s*(?:[-*+]|\d+[.)])\s/;
 
 type Snapshot = Pick<Note, 'title' | 'body' | 'color' | 'pinned' | 'archived'>;
 
@@ -216,6 +250,7 @@ export function NoteEditor({ editor }: NoteEditorProps) {
         bracketMatching(),
         EditorView.lineWrapping,
         markdown({ base: markdownLanguage, codeLanguages: languages }),
+        tagHighlight,
         syntaxHighlighting(resolvedTheme === 'dark' ? darkHighlight : lightHighlight, { fallback: true }),
         autocompletion({
           override: [wikilinkSource(completionData), tagSource(completionData), slashSource()],
@@ -228,8 +263,13 @@ export function NoteEditor({ editor }: NoteEditorProps) {
               key: 'Tab',
               run: (view) => {
                 if (completionStatus(view.state) === 'active') return acceptCompletion(view);
-                view.dispatch(view.state.replaceSelection('  '));
-                return true;
+                // Solo indenta ítems de lista; en el resto Tab sale del editor (sin trampa de foco)
+                const line = view.state.doc.lineAt(view.state.selection.main.head);
+                return LIST_LINE.test(line.text) ? indentMore(view) : false;
+              },
+              shift: (view) => {
+                const line = view.state.doc.lineAt(view.state.selection.main.head);
+                return LIST_LINE.test(line.text) ? indentLess(view) : false;
               },
             },
             {
@@ -465,37 +505,37 @@ export function NoteEditor({ editor }: NoteEditorProps) {
           >
             {archived ? <ArchiveRestore className="size-[18px]" /> : <Archive className="size-[18px]" />}
           </Button>
-          {!isPreview && (
-            <>
-              <Button variant="ghost" size="icon" onClick={() => viewRef.current && undo(viewRef.current)} aria-label="Deshacer" title="Deshacer (Ctrl+Z)">
-                <Undo2 className="size-[18px]" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => viewRef.current && redo(viewRef.current)} aria-label="Rehacer" title="Rehacer (Ctrl+Y)">
-                <Redo2 className="size-[18px]" />
-              </Button>
-            </>
-          )}
-          {persisted && (
-            <DropdownMenu>
+          <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Más acciones" title="Más">
                   <MoreVertical className="size-[18px]" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" side="top">
-                <DropdownMenuItem onSelect={handleDuplicate}>
-                  <CopyPlus /> Duplicar
+                <DropdownMenuItem disabled={isPreview} onSelect={() => viewRef.current && undo(viewRef.current)}>
+                  <Undo2 /> Deshacer
+                  <DropdownMenuShortcut>Ctrl+Z</DropdownMenuShortcut>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={handleTrash}>
-                  <Trash2 /> Mandar a la papelera
+                <DropdownMenuItem disabled={isPreview} onSelect={() => viewRef.current && redo(viewRef.current)}>
+                  <Redo2 /> Rehacer
+                  <DropdownMenuShortcut>Ctrl+Y</DropdownMenuShortcut>
                 </DropdownMenuItem>
+                {persisted && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={handleDuplicate}>
+                      <CopyPlus /> Duplicar
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onSelect={handleTrash}>
+                      <Trash2 /> Mandar a la papelera
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
 
           <span className="ml-auto hidden sm:inline text-xs text-muted-foreground tabular-nums pr-2">
-            {updatedLabel ? `Editada ${updatedLabel}` : 'Nota nueva'}
+            {updatedLabel ? `Guardada ${updatedLabel}` : persisted ? 'Guardada' : 'Nota nueva'}
           </span>
           <Toggle
             pressed={isPreview}

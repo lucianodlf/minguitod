@@ -49,16 +49,22 @@
   --note-lila:       #e5d9ec;
   --note-tiza:       #e3e0da;
 
-  --tape: rgba(240, 228, 196, 0.78);
+  --tape: rgba(236, 222, 186, 0.82);
+  --tape-edge: rgba(120, 96, 60, 0.22);
+  --wool: #b02a20;  /* lana de la bufanda */
+  /* Neón: apagado de día (un cartel con la luz apagada no brilla) */
+  --neon: var(--brand);
+  --neon-glow: none;
+  --neon-glow-soft: none;
   --shadow-lift: 0 10px 24px -14px rgba(52, 38, 22, 0.45), 0 2px 6px -2px rgba(52, 38, 22, 0.12);
 
   /* Editor */
-  --editor-bg:          #fffdf8;
-  --editor-gutter:      #f6f1e7;
-  --editor-border:      #dccfb9;
+  --editor-bg:          transparent;  /* el editor escribe sobre el papelito */
+  --editor-gutter:      transparent;
+  --editor-border:      color-mix(in oklab, var(--foreground) 10%, transparent);
   --editor-text:        #1f1b16;
   --editor-gutter-text: #8c7f70;
-  --editor-active-line: #f6f0e4;
+  --editor-active-line: color-mix(in oklab, var(--foreground) 4%, transparent);
   --editor-selection:   #f1d8cf;
   --editor-cursor:      #b02a20;
 
@@ -101,12 +107,25 @@
   --note-lila:       #2c2434;
   --note-tiza:       #2a2926;
 
-  --tape: rgba(214, 200, 166, 0.28);
+  --tape: rgba(214, 200, 166, 0.3);
+  --tape-edge: rgba(0, 0, 0, 0.25);
+  --iso-tile: #24201b;
+  --iso-stroke: rgba(236, 228, 212, 0.85);
+  --wool: #8f2a22;  /* de noche la bufanda sigue siendo lana, no luz */
+  /* Neón del bar de noche: solo en carteles (wordmark, globo, foco, ítem activo) */
+  --neon: #ff7a66;
+  --neon-glow:
+    0 0 1px color-mix(in oklab, var(--neon) 90%, transparent),
+    0 0 7px color-mix(in oklab, var(--neon) 55%, transparent),
+    0 0 20px color-mix(in oklab, var(--neon) 30%, transparent);
+  --neon-glow-soft:
+    0 0 6px color-mix(in oklab, var(--neon) 35%, transparent),
+    0 0 18px color-mix(in oklab, var(--neon) 18%, transparent);
   --shadow-lift: 0 12px 28px -14px rgba(0, 0, 0, 0.75), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
 
-  --editor-bg:          #1f1c17;
-  --editor-gutter:      #1a1713;
-  --editor-border:      #36302a;
+  --editor-bg:          transparent;
+  --editor-gutter:      transparent;
+  --editor-border:      color-mix(in oklab, var(--foreground) 10%, transparent);
   --editor-text:        #ece4d4;
   --editor-gutter-text: #7d7262;
   --editor-active-line: rgba(236, 228, 212, 0.04);
@@ -130,7 +149,7 @@ html {
 /* ---------- Firma: la bufanda (franja a cuadros) ---------- */
 .bufanda {
   height: 7px;
-  background-color: var(--brand);
+  background-color: var(--wool);
   background-image:
     repeating-linear-gradient(90deg,
       transparent 0 10px,
@@ -166,8 +185,9 @@ html {
   translate: -50% 0;
   rotate: -2deg;
   background: var(--tape);
-  border-left: 1px dashed color-mix(in oklab, var(--foreground) 12%, transparent);
-  border-right: 1px dashed color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-left: 1px dashed var(--tape-edge);
+  border-right: 1px dashed var(--tape-edge);
+  box-shadow: 0 1px 2px -1px var(--tape-edge);
   pointer-events: none;
 }
 
@@ -175,7 +195,32 @@ html {
   mask-image: linear-gradient(180deg, #000 calc(100% - 3rem), transparent);
 }
 
+/* Momento con autor: un papelito recién anotado cae sobre la mesa y se acomoda */
+.papelito[data-fresh="true"] {
+  animation: papelito-cae 460ms var(--ease-out-expo) both;
+}
+
+@keyframes papelito-cae {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-2.2deg) scale(0.97);
+    box-shadow: var(--shadow-lift);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .papelito[data-fresh="true"] {
+    animation: papelito-aparece 200ms linear both;
+  }
+  @keyframes papelito-aparece {
+    from { opacity: 0; }
+  }
   .papelito, .papelito:hover, .papelito:focus-within {
     transform: none;
     transition: none;
@@ -218,6 +263,12 @@ html {
 
 .cm-editor.cm-focused {
   outline: none;
+}
+
+/* #etiquetas dentro del editor, igual que en la vista previa */
+.cm-md-tag {
+  color: var(--brand);
+  font-weight: 600;
 }
 
 /* Autocompletado (magic commands, [[ y #) */
@@ -301,6 +352,12 @@ html {
   border-radius: 0.5rem;
 }
 
+.dark .prose pre {
+  background-color: color-mix(in oklab, var(--background) 70%, black);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
 .prose code {
   font-family: var(--font-code);
 }
@@ -320,6 +377,11 @@ html {
 
 .prose blockquote {
   font-style: normal;
+}
+
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
 }
 
 /* Etiquetas #tag */
@@ -347,7 +409,7 @@ html {
 
 .wikilink[data-missing="true"] {
   text-decoration-style: dashed;
-  opacity: 0.8;
+  text-decoration-color: color-mix(in oklab, var(--brand) 60%, transparent);
 }
 
 /* Checklists - [ ] */
@@ -374,16 +436,42 @@ html {
 }
 
 .task-list-item-checkbox {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
   width: 1rem;
   height: 1rem;
+  margin: 0;
   flex: none;
   translate: 0 0.15rem;
   cursor: pointer;
-  accent-color: var(--foreground);
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 55%, transparent);
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--card) 35%, transparent);
+  transition: background-color 150ms var(--ease-out-expo), border-color 150ms;
 }
 
-.dark .task-list-item-checkbox {
-  accent-color: var(--brand);
+.task-list-item-checkbox::after {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--background);
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
+  scale: 0;
+  transition: scale 160ms var(--ease-out-expo);
+}
+
+.task-list-item-checkbox:checked {
+  background: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.task-list-item-checkbox:checked::after {
+  scale: 1;
+}
+
+.task-list-item-checkbox:hover {
+  border-color: var(--foreground);
 }
 
 /* Markdown compacto dentro de tarjetas */
@@ -468,4 +556,114 @@ html {
 .papelito:has(> .card-open:focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* ============================================================
+   Wordmark: la "D" es un cartel. De día, tinta impresa con un leve
+   corrimiento de registro; de noche, un tubo de neón que se enciende
+   una vez por sesión (ver DESIGN.md › Neón).
+   ============================================================ */
+.wordmark-d {
+  color: var(--brand);
+  text-shadow: 0.7px 0.4px 0 color-mix(in oklab, var(--ocre) 45%, transparent);
+}
+
+.dark .wordmark-d {
+  color: color-mix(in oklab, var(--neon) 70%, #fff3e6);
+  text-shadow: var(--neon-glow);
+}
+
+.dark .wordmark-d[data-ignite="true"] {
+  animation: neon-ignite 900ms steps(1, end) 250ms both;
+}
+
+@keyframes neon-ignite {
+  0%   { color: color-mix(in oklab, var(--neon) 35%, var(--background)); text-shadow: none; }
+  12%  { color: color-mix(in oklab, var(--neon) 70%, #fff3e6); text-shadow: var(--neon-glow); }
+  18%  { color: color-mix(in oklab, var(--neon) 35%, var(--background)); text-shadow: none; }
+  34%  { color: color-mix(in oklab, var(--neon) 70%, #fff3e6); text-shadow: var(--neon-glow); }
+  40%  { color: color-mix(in oklab, var(--neon) 45%, var(--background)); text-shadow: none; }
+  100% { color: color-mix(in oklab, var(--neon) 70%, #fff3e6); text-shadow: var(--neon-glow); }
+}
+
+/* Ítem activo de la navegación: de noche, un tubo encendido a la izquierda */
+.nav-active-tube {
+  position: relative;
+}
+
+.dark .nav-active-tube::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 2.5px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--neon) 75%, #fff3e6);
+  box-shadow: var(--neon-glow);
+}
+
+/* Foco de teclado: de noche el anillo brilla apenas (mejor visibilidad) */
+.dark :focus-visible {
+  box-shadow: var(--neon-glow-soft);
+}
+
+/* Globo del estado vacío: de noche, cartel encendido */
+.globo-cartel {
+  position: relative;
+}
+
+.dark .globo-cartel {
+  border-color: color-mix(in oklab, var(--neon) 80%, transparent);
+  box-shadow: 0 0 0 0.5px var(--neon), var(--neon-glow-soft), inset 0 0 14px -6px color-mix(in oklab, var(--neon) 40%, transparent);
+  text-shadow: 0 0 10px color-mix(in oklab, var(--neon) 30%, transparent);
+}
+
+.dark .globo-cartel::after {
+  border-color: color-mix(in oklab, var(--neon) 80%, transparent);
+}
+
+/* Buscador del header: al pasar, la luz del cartel se refleja en el borde */
+.search-trigger {
+  transition: background-color 180ms, box-shadow 220ms var(--ease-out-expo);
+}
+
+.dark .search-trigger:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neon) 30%, transparent), 0 0 18px -6px color-mix(in oklab, var(--neon) 40%, transparent);
+}
+
+/* Toasts con cola de globo de diálogo ("Polémica en el bar") */
+[data-sonner-toast][data-front="true"].globo-toast::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: var(--foreground);
+  rotate: 45deg;
+  border-radius: 0 0 3px 0;
+}
+
+/* Scroller horizontal (mobile): fundido al borde para insinuar que sigue */
+.scroll-fade-x {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+}
+
+/* Destinos táctiles: 44px mínimos en pantallas de puntero grueso */
+@media (pointer: coarse) {
+  .touch-44 {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark .wordmark-d[data-ignite="true"] {
+    animation: none;
+  }
+  .task-list-item-checkbox,
+  .task-list-item-checkbox::after {
+    transition: none;
+  }
 }

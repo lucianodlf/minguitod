@@ -43,7 +43,7 @@ function setup() {
 describe('SearchModal', () => {
   it('filters results via Fuse.js as the user types', async () => {
     const { user } = setup();
-    const input = screen.getByPlaceholderText('Buscar notas...');
+    const input = screen.getByPlaceholderText('Buscar en tus papelitos…');
 
     await user.type(input, 'React');
 

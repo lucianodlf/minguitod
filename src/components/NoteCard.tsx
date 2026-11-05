@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
@@ -50,8 +50,20 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
   const color = noteColor(note);
 
   const contentRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
+
+  // Recién creada (captura rápida, duplicar): animación de "cae sobre la mesa", una sola vez
+  useEffect(() => {
+    const el = articleRef.current;
+    if (!el || Date.now() - new Date(note.createdAt).getTime() > 1500) return;
+    el.setAttribute('data-fresh', 'true');
+    const clear = () => el.removeAttribute('data-fresh');
+    el.addEventListener('animationend', clear, { once: true });
+    return () => el.removeEventListener('animationend', clear);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [overflowing, setOverflowing] = useState(false);
-  const html = useMemo(() => renderMarkdown(note.body, { wikilinkExists }), [note.body, wikilinkExists]);
+  const html = useMemo(() => renderMarkdown(note.body, { wikilinkExists, hideTrailingTags: true }), [note.body, wikilinkExists]);
   const progress = useMemo(() => taskProgress(note.body), [note.body]);
 
   // El fade inferior solo aparece si el contenido se corta
@@ -74,6 +86,7 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
 
   return (
     <article
+      ref={articleRef}
       data-pinned={note.pinned ? 'true' : 'false'}
       data-color={color}
       className={cn(
@@ -94,7 +107,7 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
         open();
       }}
     >
-      <div className="flex items-start gap-2 px-4 pt-4">
+      <div className={cn('flex items-start gap-2', note.title ? 'px-4 pt-4' : 'absolute right-4 top-4 z-10')}>
         <h3 className="flex-1 min-w-0 font-serif text-[1.075rem] leading-snug font-semibold tracking-[-0.01em] break-words">
           {note.title ? (
             note.title
@@ -107,8 +120,8 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
             variant="ghost"
             size="icon-sm"
             className={cn(
-              '-mr-2 -mt-1 shrink-0 text-muted-foreground hover:text-foreground',
-              note.pinned ? 'text-foreground' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
+              'touch-44 -mr-2 -mt-1 pointer-coarse:-my-2.5 shrink-0 text-muted-foreground hover:text-foreground',
+              note.pinned ? 'text-foreground' : 'pointer-coarse:hidden pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100',
             )}
             aria-label={note.pinned ? 'Desfijar nota' : 'Fijar nota'}
             aria-pressed={Boolean(note.pinned)}
@@ -138,21 +151,21 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
       {note.body.trim() ? (
         <div
           ref={contentRef}
-          className={cn('prose prose-card max-w-none px-4 pt-1 overflow-hidden break-words', overflowing && 'note-fade')}
+          className={cn('prose prose-card max-w-none px-4 overflow-hidden break-words', note.title ? 'pt-1' : 'pt-4 pr-10', overflowing && 'note-fade')}
           style={{ maxHeight: `${maxHeight}px` }}
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
-        !note.title && <p className="px-4 pt-1 text-sm text-muted-foreground italic">Nota vacía</p>
+        !note.title && <p className="px-4 pt-4 text-sm text-muted-foreground italic">Nota vacía</p>
       )}
 
-      {/* Pie: etiquetas, progreso de checklist y fecha */}
-      <div className="mt-auto flex flex-wrap items-center gap-1.5 px-4 pt-3 pb-1 text-xs text-muted-foreground">
+      {/* Pie: etiquetas, progreso de checklist y fecha; en desktop la fecha cede su lugar a las acciones al pasar */}
+      <div className="mt-auto flex flex-wrap items-center gap-1.5 px-4 pt-3 pb-3 text-xs text-muted-foreground">
         {(note.tags ?? []).slice(0, 4).map((tag) => (
           <button
             key={tag}
             type="button"
-            className="rounded-full bg-foreground/[0.06] px-2 py-0.5 font-medium text-foreground/80 hover:bg-foreground/10"
+            className="rounded-full bg-foreground/[0.06] px-2.5 py-1 font-medium text-foreground/80 hover:bg-foreground/10 pointer-coarse:py-1.5"
             onClick={(e) => {
               e.stopPropagation();
               setActiveTag(tag);
@@ -167,46 +180,32 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
           </span>
         )}
         {note.archived && !trashed && <span>Archivada</span>}
-        <span className="ml-auto tabular-nums">
+        <span
+          className={cn(
+            'ml-auto tabular-nums',
+            !trashed && (toolbarVisible ? 'pointer-fine:hidden' : 'pointer-fine:group-hover:hidden pointer-fine:group-focus-within:hidden'),
+          )}
+        >
           {trashed ? `Se borra en ${daysLeftInTrash(note)} d` : updated}
         </span>
-      </div>
 
-      {/* Barra de acciones (aparece al hover / foco, siempre visible en pantallas táctiles) */}
-      <div
-        className={cn(
-          'flex items-center gap-0.5 px-2 pb-2 transition-opacity duration-150',
-          toolbarVisible
-            ? 'opacity-100'
-            : 'opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100',
-        )}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {trashed ? (
-          <>
-            <Button variant="ghost" size="sm" className="text-foreground/80" onClick={() => actions.restore(note)}>
-              <RotateCcw className="size-4" />
-              Restaurar
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={() => onDeleteForever?.(note)}
-            >
-              <Trash2 className="size-4" />
-              Borrar para siempre
-            </Button>
-          </>
-        ) : (
-          <>
+        {!trashed && (
+          <div
+            className={cn(
+              'pointer-fine:ml-auto -my-1.5 -mr-2 items-center gap-0.5',
+              toolbarVisible
+                ? 'flex'
+                : 'flex pointer-fine:hidden pointer-fine:group-hover:flex pointer-fine:group-focus-within:flex',
+            )}
+            onClick={(e) => e.stopPropagation()}
+          >
             <Popover open={paletteOpen} onOpenChange={setPaletteOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Cambiar color" title="Color">
+                <Button variant="ghost" size="icon-sm" className="touch-44" aria-label="Cambiar color" title="Color">
                   <Palette className="size-4" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-3" align="start" onClick={(e) => e.stopPropagation()}>
+              <PopoverContent className="w-auto p-3" align="end" onClick={(e) => e.stopPropagation()}>
                 <ColorPicker
                   value={color}
                   onChange={(c) => {
@@ -219,6 +218,7 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
             <Button
               variant="ghost"
               size="icon-sm"
+              className="pointer-coarse:hidden"
               aria-label={note.archived ? 'Desarchivar' : 'Archivar'}
               title={note.archived ? 'Desarchivar' : 'Archivar'}
               onClick={() => actions.archive(note)}
@@ -228,6 +228,7 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
             <Button
               variant="ghost"
               size="icon-sm"
+              className="pointer-coarse:hidden"
               aria-label="Mandar a la papelera"
               title="Papelera"
               onClick={() => actions.trash(note)}
@@ -236,11 +237,17 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
             </Button>
             <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Más acciones" title="Más">
+                <Button variant="ghost" size="icon-sm" className="touch-44" aria-label="Más acciones" title="Más">
                   <MoreVertical className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuContent align="end" className="min-w-52" onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuItem className="pointer-fine:hidden" onSelect={() => patchNote(note.id, { pinned: !note.pinned })}>
+                  <Pin /> {note.pinned ? 'Desfijar' : 'Fijar'}
+                </DropdownMenuItem>
+                <DropdownMenuItem className="pointer-fine:hidden" onSelect={() => actions.archive(note)}>
+                  {note.archived ? <ArchiveRestore /> : <Archive />} {note.archived ? 'Desarchivar' : 'Archivar'}
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => actions.duplicate(note)}>
                   <CopyPlus /> Duplicar
                 </DropdownMenuItem>
@@ -253,9 +260,27 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          </>
+          </div>
         )}
       </div>
+
+      {trashed && (
+        <div className="flex items-center gap-0.5 px-2 pb-2" onClick={(e) => e.stopPropagation()}>
+          <Button variant="ghost" size="sm" className="touch-44 text-foreground/80" onClick={() => actions.restore(note)}>
+            <RotateCcw className="size-4" />
+            Restaurar
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="touch-44 text-destructive hover:text-destructive hover:bg-destructive/10"
+            onClick={() => onDeleteForever?.(note)}
+          >
+            <Trash2 className="size-4" />
+            Borrar para siempre
+          </Button>
+        </div>
+      )}
     </article>
   );
 }

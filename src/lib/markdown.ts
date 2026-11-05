@@ -10,6 +10,8 @@ import { normalizeTag, TAG_CHAR } from './tags';
 export interface RenderEnv {
   /** Devuelve true si existe una nota con ese título (para marcar enlaces rotos). */
   wikilinkExists?: (target: string) => boolean;
+  /** Oculta el último párrafo si solo contiene #etiquetas (las tarjetas ya las muestran como chips). */
+  hideTrailingTags?: boolean;
 }
 
 const md = new MarkdownIt({
@@ -126,6 +128,22 @@ function taskListRule(state: StateCore): void {
 }
 
 md.core.ruler.after('inline', 'task_lists', taskListRule);
+
+// Párrafo final compuesto solo por #etiquetas: se omite cuando env.hideTrailingTags.
+function trailingTagsRule(state: StateCore): void {
+  if (!(state.env as RenderEnv | undefined)?.hideTrailingTags) return;
+  const tokens = state.tokens;
+  const n = tokens.length;
+  if (n < 3 || tokens[n - 1].type !== 'paragraph_close' || tokens[n - 3].type !== 'paragraph_open') return;
+  if (tokens[n - 3].level !== 0) return;
+  const children = tokens[n - 2].children ?? [];
+  const onlyTags =
+    children.some((c) => c.type === 'note_tag') &&
+    children.every((c) => c.type === 'note_tag' || c.type === 'softbreak' || (c.type === 'text' && !c.content.trim()));
+  if (onlyTags) tokens.splice(n - 3, 3);
+}
+
+md.core.ruler.after('task_lists', 'trailing_tags', trailingTagsRule);
 
 md.renderer.rules.task_checkbox = (tokens, idx) => {
   const { checked, line } = tokens[idx].meta as { checked: boolean; line: number };

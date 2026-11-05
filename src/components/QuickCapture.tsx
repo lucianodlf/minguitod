@@ -15,10 +15,11 @@ import { ColorPicker } from '@/components/ColorPicker';
 interface QuickCaptureProps {
   /** Etiqueta activa: se agrega al cuerpo de la nota nueva. */
   activeTag?: string | null;
+  className?: string;
 }
 
 /** "Tomar una nota…" inline, como Keep: se expande al enfocarlo y guarda al salir. */
-export function QuickCapture({ activeTag }: QuickCaptureProps) {
+export function QuickCapture({ activeTag, className }: QuickCaptureProps) {
   const addNote = useNotesStore((s) => s.addNote);
   const openEditor = useNotesStore((s) => s.openEditor);
   const [expanded, setExpanded] = useState(false);
@@ -81,6 +82,7 @@ export function QuickCapture({ activeTag }: QuickCaptureProps) {
       className={cn(
         'mx-auto w-full max-w-xl rounded-xl border border-border transition-shadow',
         expanded ? 'shadow-[var(--shadow-lift)] border-transparent' : 'hover:border-foreground/25',
+        className,
       )}
       style={{ backgroundColor: `var(--note-${color})` }}
       onKeyDown={(e) => {

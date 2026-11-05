@@ -30,16 +30,16 @@ export function Sidebar({ tags, counts, className, orientation = 'vertical' }: S
     cn(
       'group flex items-center gap-3 rounded-lg text-sm font-medium transition-colors outline-none',
       'focus-visible:ring-2 focus-visible:ring-ring',
-      horizontal ? 'shrink-0 px-3 py-1.5 border border-border' : 'w-full px-3 py-2',
+      horizontal ? 'shrink-0 px-3.5 py-2 border border-border pointer-coarse:min-h-11' : 'w-full px-3 py-2',
       active
-        ? 'bg-foreground text-background border-foreground'
+        ? 'nav-active-tube bg-foreground text-background border-foreground dark:bg-accent dark:text-foreground dark:border-accent'
         : 'text-foreground/80 hover:bg-accent hover:text-foreground',
     );
 
   return (
     <nav
       aria-label="Secciones"
-      className={cn(horizontal ? 'flex gap-2 overflow-x-auto pb-1 -mx-4 px-4' : 'flex flex-col gap-1', className)}
+      className={cn(horizontal ? 'scroll-fade-x flex gap-2 overflow-x-auto pb-1 -mx-4 px-4' : 'flex flex-col gap-1', className)}
     >
       {VIEWS.map(({ view: v, label, icon: Icon }) => {
         const active = view === v && !activeTag;
@@ -48,7 +48,7 @@ export function Sidebar({ tags, counts, className, orientation = 'vertical' }: S
             <Icon className="size-4 shrink-0" />
             <span className="flex-1 text-left">{label}</span>
             {!horizontal && counts[v] > 0 && (
-              <span className={cn('text-xs tabular-nums', active ? 'text-background/70' : 'text-muted-foreground')}>
+              <span className={cn('text-xs tabular-nums', active ? 'text-background/70 dark:text-muted-foreground' : 'text-muted-foreground')}>
                 {counts[v]}
               </span>
             )}
@@ -74,7 +74,7 @@ export function Sidebar({ tags, counts, className, orientation = 'vertical' }: S
                 <Tag className="size-4 shrink-0" />
                 <span className="flex-1 text-left truncate">{tag}</span>
                 {!horizontal && (
-                  <span className={cn('text-xs tabular-nums', active ? 'text-background/70' : 'text-muted-foreground')}>
+                  <span className={cn('text-xs tabular-nums', active ? 'text-background/70 dark:text-muted-foreground' : 'text-muted-foreground')}>
                     {count}
                   </span>
                 )}
