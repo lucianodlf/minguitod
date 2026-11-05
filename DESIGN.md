@@ -57,17 +57,36 @@ Escala fija en rem, ratio ~1.2: 0.75 / 0.875 / 1 / 1.125 / 1.35 / 1.6. Tracking 
 
 Franja a cuadros de 6px bajo el header (`.bufanda`), construida con dos gradientes en la paleta tinta / rojo / ocre / papel. Es la única textura del sistema y aparece solo ahí y en el isotipo grande. No se usa como fondo de superficies.
 
+## Neón (solo de noche)
+
+Regla: **el papel no brilla, los carteles sí.** En oscuro ("foto de noche") el bar tiene un cartel de neón tipo "Santa Milonguita"; en claro la luz está apagada y los tokens de brillo valen `none`.
+
+- Tokens: `--neon` (`#ff7a66`), `--neon-glow` (tubo: 1px + 7px + 20px) y `--neon-glow-soft` (reflejo). Definidos en `.dark`; en `:root` son `none`.
+- Dónde: la "D" del wordmark (`.wordmark-d`), el globo del estado vacío (`.globo-cartel`), el ítem activo de la navegación (`.nav-active-tube`, un tubo de 2,5px a la izquierda), el reflejo en el buscador al pasar y el anillo de foco de teclado.
+- Nunca: papelitos, cuerpo de texto, etiquetas, enlaces, la bufanda (es lana: de noche baja a `--wool: #8f2a22`), ni loops o pulsos.
+- Encendido: la "D" parpadea como un tubo que arranca una sola vez por sesión (`sessionStorage`), 900ms con `steps`; sin animación con `prefers-reduced-motion`.
+- De día, la "D" es tinta impresa con un corrimiento de registro ocre de 0,7px.
+
 ## Isotipo
 
-Bombín negro (tinta) visto de frente, con un papelito blanco metido en la cinta y una marca roja `#` sobre el papelito: el sombrero es Minguito, el papelito es la nota, el `#` es Markdown. Funciona a 16px (silueta del bombín + punto rojo). Archivos: `src/app/icon.svg`, `src/app/apple-icon.png`, `public/icons/*`, `docs/assets/logo.svg` (con wordmark).
+Bombín negro (tinta) visto de frente, con un papelito blanco metido en la cinta y una marca roja `#` sobre el papelito: el sombrero es Minguito, el papelito es la nota, el `#` es Markdown. Funciona a 16px (silueta del bombín + punto rojo). De noche el azulejo pasa a carbón (`--iso-tile`) y el bombín se contornea en papel (`--iso-stroke`) para no dejar un cuadrado claro en el header. Archivos: `src/app/icon.svg`, `src/app/apple-icon.png`, `public/icons/*`, `docs/assets/logo.svg` (con wordmark).
 
 ## Movimiento
 
-150-200 ms, `cubic-bezier(0.16, 1, 0.3, 1)`. Un solo momento con autor: el papelito se inclina 0.4° al hover, como un papel sostenido con la mano. Con `prefers-reduced-motion` no hay inclinación ni transiciones de transform.
+150-200 ms, `cubic-bezier(0.16, 1, 0.3, 1)`. El papelito se inclina 0.4° al hover, como un papel sostenido con la mano.
+
+Momento con autor: un papelito recién anotado **cae sobre la mesa** (`data-fresh`, 460ms: baja 14px, gira -2,2° y se acomoda). Solo al crear o duplicar, nunca al cargar la lista. Con `prefers-reduced-motion` no hay inclinación ni caída: solo un fundido de 200ms.
 
 ## Voz
 
 Español rioplatense, claro y directo. Los controles nombran su acción ("Archivar", "Mandar a la papelera"). Un único guiño al personaje, en el estado vacío, dentro de un globo de diálogo como los de "Polémica en el bar".
+
+## Superficies del editor y controles
+
+- El editor escribe sobre el papelito: CodeMirror es transparente y hereda `--note-*`; las `#etiquetas` se resaltan en rojo igual que en la vista previa.
+- Checkboxes propios (borde de tinta, relleno de tinta con tilde de papel), sin el control nativo blanco.
+- Toasts: globo de diálogo en tinta con cola abajo a la izquierda (solo el toast del frente).
+- Táctil (`pointer: coarse`): destinos de 44px; las tarjetas muestran solo color y un menú (fijar, archivar, duplicar, copiar, papelera).
 
 ## Componentes
 
