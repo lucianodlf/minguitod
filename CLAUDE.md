@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
-## Proyecto: NotesMD
+## Proyecto: MinguitoD (ex NotesMD)
 
-Notes app, local-first (no backend), 100% client-side (`'use client'`). Markdown editing, fuzzy search, IndexedDB persistence.
+Notes app, local-first (no backend), 100% client-side (`'use client'`), exportada como sitio estático (`output: "export"` → `out/`). Agilidad de Google Keep + Markdown: colores, checklists, `#tags`, `[[wikilinks]]`, archivo/papelera, PWA offline. Identidad y tokens: `DESIGN.md` (sistema "Papelitos"); producto: `PRODUCT.md`.
 
 ## Stack
 
@@ -16,7 +16,7 @@ Notes app, local-first (no backend), 100% client-side (`'use client'`). Markdown
 | Framework | Next.js 16.4 + React 19 + TypeScript 5.9 |
 | Estado global | Zustand v5 |
 | Markdown | **markdown-it** (único parser, `html: false`) |
-| Búsqueda | **Fuse.js** (fuzzy, pesos: title 0.5, body 0.3) |
+| Búsqueda | **Fuse.js** (fuzzy, pesos: title 0.5, tags 0.35, body 0.3) |
 | Persistencia | IndexedDB via `idb` — DB: `notes-app-db` |
 | Editor | CodeMirror 6 |
 | CSS | Tailwind CSS 4 + @tailwindcss/typography |
@@ -43,12 +43,16 @@ CI (`.github/workflows/ci.yml`) corre en este orden sobre cada push/PR a `main`:
 
 Toda la app vive bajo `src/`, sin capa de backend ni API routes: cada módulo de `src/lib/` es la única fuente de verdad para su dominio, y los componentes solo orquestan.
 
-- `src/lib/types.ts` — `Note`, `AppSettings`, `DEFAULT_SETTINGS`. Cambios de forma de datos empiezan aquí.
+- `src/lib/types.ts` — `Note` (con `color`, `tags`, `archived`, `deletedAt`), `AppSettings`, `NOTE_COLORS`. Cambios de forma de datos empiezan aquí.
+- `src/lib/notes.ts` — funciones puras: `createNote`, `prepareNote` (materializa `tags`), `filterNotes`, papelera (7 días).
+- `src/lib/tags.ts`, `links.ts`, `tasks.ts` — `#tags`, `[[wikilinks]]`/backlinks y checklists (puras, testeadas).
+- `src/lib/merge.ts` — merge last-write-wins (import hoy, sync mañana). `src/lib/transfer.ts` — export/import JSON, Markdown y ZIP (`fflate`).
 - `src/lib/db.ts` — todo el acceso a IndexedDB (`idb`) vive aquí: `getDB`, `getAllNotes`, `saveNote`, `deleteNote`, `getSettings`, `saveSettings`. Nada fuera de este archivo debe tocar IndexedDB directamente.
 - `src/lib/store.ts` — Zustand store (`useNotesStore`), único punto de mutación de estado global (notas, settings, búsqueda). Los componentes leen/escriben vía este store, no llaman a `db.ts` directamente.
-- `src/lib/search.ts` — `searchNotes()` envuelve Fuse.js con los pesos fijos (title 0.5, body 0.3).
-- `src/lib/markdown.ts` — instancia única de `markdown-it` (`md`), `renderMarkdown()` y `generateNotePreview()`. No instanciar markdown-it en otro lugar.
-- `src/components/` — `NoteCard`, `NoteEditor` (CodeMirror + preview), `SearchModal` (Ctrl+K).
+- `src/lib/search.ts` — `searchNotes()` envuelve Fuse.js con los pesos fijos (title 0.5, tags 0.35, body 0.3).
+- `src/lib/markdown.ts` — instancia única de `markdown-it` (`md`) con plugins propios (checklists, `#tags`, wikilinks), `renderMarkdown(body, env)` y `generateNotePreview()`. No instanciar markdown-it en otro lugar. Los clicks sobre ese HTML se delegan con `src/components/markdown-interactions.ts`.
+- `src/components/` — `NoteCard`, `NoteEditor` (CodeMirror + preview + backlinks), `editor/completions.ts` (`[[`, `#`, `/`), `QuickCapture`, `Sidebar`, `SearchModal`, `Isotipo`. El editor abierto vive en el store (`editor`, `openEditor`).
+- `infra/` — proyecto AWS CDK independiente (propio lockfile, excluido de tsconfig/eslint/jest de la raíz). Nunca ejecutar deploy ni comandos contra la cuenta: el usuario los corre con `infra/scripts/` y `docs/deploy-aws.md`.
 - `src/app/` — App Router: `page.tsx` (home/lista), `settings/page.tsx`, `layout.tsx` (root layout + script inline de tema), `globals.css` (tokens CSS + Tailwind).
 
 ### Tema (dark mode) — flujo de dos capas
@@ -93,7 +97,8 @@ Para cualquier duda de API, configuración o versión de las librerías del stac
 
 - **Markdown-it** es el único parser de markdown. No usar `react-markdown` ni `marked`.
 - **XSS:** `html: false` en markdown-it es suficiente en esta etapa. Si se necesita `html: true`, implementar DOMPurify.
-- **Tests:** `jest.config.js` usa `next/jest` — no requiere configuración adicional para path aliases ni transforms. Tests en `__tests__/lib/`.
+- **Tests:** `jest.config.js` usa `next/jest` + `moduleNameMapper` para `@/` (necesario para `jest.mock('@/lib/db')`). Tests en `__tests__/lib/` y `__tests__/components/`. `jest.setup.ts` agrega `crypto.randomUUID`.
+- **Diseño:** colores solo por tokens de `globals.css` (`--note-*`, `--brand`, etc.); no hardcodear hex en componentes salvo el isotipo y los `HighlightStyle` de CodeMirror en `NoteEditor.tsx` (espejan los tokens, mantenerlos en sync).
 - **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. `.agents/working-progress/knowledge/research-ui-supabase-features.md` contiene la investigación de migración UI (Radix/shadcn), Supabase y features propuestas. No existe `TECHNICAL_DOCUMENTATION.md`.
 - **Package manager:** solo pnpm. Lockfile: `pnpm-lock.yaml`.
 - Ignorar `.kilocode/` — es boilerplate de un template genérico (menciona Bun, no aplica a este stack).
