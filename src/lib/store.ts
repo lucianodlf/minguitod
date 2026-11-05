@@ -38,8 +38,10 @@ let systemThemeListenerRegistered = false;
 /** Estado del editor: cerrado, nota existente o nota nueva (con borrador opcional). */
 export type EditorState =
   | { open: false }
-  | { open: true; noteId: string }
-  | { open: true; noteId: null; draft?: Partial<Pick<Note, 'title' | 'body' | 'color'>> };
+  | { open: true; session: number; noteId: string }
+  | { open: true; session: number; noteId: null; draft?: Partial<Pick<Note, 'title' | 'body' | 'color'>> };
+
+let editorSession = 0;
 
 interface NotesStore {
   // State
@@ -202,7 +204,13 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
   setActiveColor: (color) => set({ activeColor: color }),
 
   // Editor
-  openEditor: (noteId, draft) =>
-    set({ editor: noteId ? { open: true, noteId } : { open: true, noteId: null, draft } }),
+  openEditor: (noteId, draft) => {
+    editorSession += 1;
+    set({
+      editor: noteId
+        ? { open: true, session: editorSession, noteId }
+        : { open: true, session: editorSession, noteId: null, draft },
+    });
+  },
   closeEditor: () => set({ editor: { open: false } }),
 }));

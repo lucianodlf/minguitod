@@ -78,7 +78,6 @@ export async function getSettings(): Promise<AppSettings | undefined> {
   const db = await getDB();
   const stored = await db.get('settings', 'app-settings');
   if (!stored) return undefined;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { id, ...settings } = stored;
   return settings;
 }
