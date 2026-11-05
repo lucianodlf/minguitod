@@ -384,7 +384,7 @@ export function NoteEditor({ editor }: NoteEditorProps) {
         className={cn(
           'flex flex-col gap-0 p-0 overflow-hidden border-border',
           'max-w-none w-full h-dvh rounded-none top-0 left-0 translate-x-0 translate-y-0',
-          'sm:max-w-3xl! sm:h-[min(88dvh,860px)] sm:rounded-2xl sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2',
+          'sm:max-w-3xl! sm:h-auto sm:min-h-[min(50dvh,440px)] sm:max-h-[min(88dvh,860px)] sm:rounded-2xl sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2',
         )}
         style={{ backgroundColor: `var(--note-${color})` }}
       >
@@ -416,14 +416,14 @@ export function NoteEditor({ editor }: NoteEditorProps) {
             onPressedChange={setPinned}
             aria-label={pinned ? 'Desfijar nota' : 'Fijar nota'}
             title={pinned ? 'Desfijar' : 'Fijar'}
-            className="shrink-0"
+            className="shrink-0 data-[state=on]:bg-transparent data-[state=on]:text-brand hover:data-[state=on]:bg-foreground/5"
           >
             <Pin className="size-5" fill={pinned ? 'currentColor' : 'none'} />
           </Toggle>
         </div>
 
         {/* Cuerpo */}
-        <div className="flex-1 min-h-0 px-3 py-2 sm:px-6">
+        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-3 py-2 sm:px-6">
           {isPreview ? (
             <div
               className="h-full overflow-auto custom-scrollbar prose prose-sm sm:prose-base max-w-none pb-8"
@@ -447,9 +447,9 @@ export function NoteEditor({ editor }: NoteEditorProps) {
         </div>
 
         {/* Etiquetas y backlinks */}
-        {(noteTags.length > 0 || backlinks.length > 0) && (
+        {((isPreview && noteTags.length > 0) || backlinks.length > 0) && (
           <div className="flex flex-wrap items-center gap-1.5 px-3 sm:px-6 pb-2 text-xs text-muted-foreground">
-            {noteTags.map((tag) => (
+            {isPreview && noteTags.map((tag) => (
               <span key={tag} className="rounded-full bg-foreground/[0.06] px-2 py-0.5 font-medium text-foreground/80">
                 #{tag}
               </span>

@@ -195,9 +195,57 @@ html {
   mask-image: linear-gradient(180deg, #000 calc(100% - 3rem), transparent);
 }
 
+/* Sello "¡Listo!": checklist completa, como el sello de goma de la libreta del bar */
+.sello {
+  position: absolute;
+  top: 0.55rem;
+  right: 2.6rem;
+  padding: 0.1rem 0.45rem 0.05rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+  border: 3px double color-mix(in oklab, var(--brand) 85%, transparent);
+  border-radius: 0.35rem;
+  rotate: -8deg;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+  animation: sello-golpe 220ms var(--ease-out-expo) both;
+}
+
+.dark .sello {
+  mix-blend-mode: normal;
+  color: color-mix(in oklab, var(--neon) 75%, #fff3e6);
+  border-color: color-mix(in oklab, var(--neon) 80%, transparent);
+  text-shadow: var(--neon-glow-soft);
+  opacity: 0.92;
+}
+
+@keyframes sello-golpe {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
 /* Momento con autor: un papelito recién anotado cae sobre la mesa y se acomoda */
 .papelito[data-fresh="true"] {
   animation: papelito-cae 460ms var(--ease-out-expo) both;
+}
+
+/* De día, el título recién escrito tiene la tinta fresca y se seca */
+:root:not(.dark) .papelito[data-fresh="true"] h3 {
+  animation: tinta-fresca 1100ms ease-out both;
+}
+
+@keyframes tinta-fresca {
+  from {
+    text-shadow: 0 0 1.6px color-mix(in oklab, var(--foreground) 60%, transparent);
+  }
 }
 
 @keyframes papelito-cae {
@@ -550,6 +598,10 @@ html {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* De noche el anillo de foco brilla apenas (no en campos de texto: ahí el foco es el caret) */
+  .dark :focus-visible:not(input, textarea, [contenteditable]) {
+    box-shadow: var(--neon-glow-soft);
+  }
 }
 
 /* Foco de teclado en la tarjeta: el botón invisible "Abrir nota" dibuja el anillo */
@@ -603,10 +655,6 @@ html {
   box-shadow: var(--neon-glow);
 }
 
-/* Foco de teclado: de noche el anillo brilla apenas (mejor visibilidad) */
-.dark :focus-visible {
-  box-shadow: var(--neon-glow-soft);
-}
 
 /* Globo del estado vacío: de noche, cartel encendido */
 .globo-cartel {
@@ -614,8 +662,13 @@ html {
 }
 
 .dark .globo-cartel {
-  border-color: color-mix(in oklab, var(--neon) 80%, transparent);
-  box-shadow: 0 0 0 0.5px var(--neon), var(--neon-glow-soft), inset 0 0 14px -6px color-mix(in oklab, var(--neon) 40%, transparent);
+  border-color: var(--neon);
+  box-shadow: none;
+  /* drop-shadow sigue la silueta: globo y cola brillan como un solo tubo */
+  filter:
+    drop-shadow(0 0 1px color-mix(in oklab, var(--neon) 90%, transparent))
+    drop-shadow(0 0 6px color-mix(in oklab, var(--neon) 45%, transparent))
+    drop-shadow(0 0 16px color-mix(in oklab, var(--neon) 22%, transparent));
   text-shadow: 0 0 10px color-mix(in oklab, var(--neon) 30%, transparent);
 }
 
@@ -659,7 +712,9 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dark .wordmark-d[data-ignite="true"] {
+  .dark .wordmark-d[data-ignite="true"],
+  .sello,
+  :root:not(.dark) .papelito[data-fresh="true"] h3 {
     animation: none;
   }
   .task-list-item-checkbox,

@@ -55,3 +55,10 @@ Implementar todo lo que no requiere acción externa: identidad visual nueva, fea
 - Commits: `7885707` (design + dominio), `86dc47d` (UI), `71a01d7` (infra, workflows, docs).
 - Decisiones tomadas sin consulta (autonomía pedida): ver `knowledge/decisions.md` 2026-11-05.
 - Pendiente usuario: todo lo de `docs/deploy-aws.md` (pasos 0-6) y revisar `PRODUCT.md`.
+
+## Registro: ciclo impeccable (2026-11-05)
+- Skill impeccable actualizada (`npx skills update impeccable`).
+- Ronda 1: critique con dos evaluaciones independientes (diseño + detector/navegador). Cambios en `7a0ea5f`: neón nocturno solo en carteles, editor transparente sobre el papel, tarjetas sin tags duplicados, 44px táctil, animación de caída, checkboxes propios, fixes a11y (headings, contraste de wikilinks rotos, input de import, "Cerrar").
+- Ronda 2: re-critique. Fixes: glow de foco que se aplicaba a campos de texto (regresión), sello "¡Listo!" en checklists completas, tinta fresca de día, editor con altura según contenido, tags del editor solo en vista previa, snippets de búsqueda sin Markdown, lista centrada con sus encabezados, globo con neón continuo (drop-shadow), pin activo en rojo, bombín del estado vacío sobre azulejo.
+- Detector de impeccable sobre `src/`: 0 hallazgos. Hallazgos del build (`cream-palette`, `repeating-stripes-gradient`) son decisiones documentadas de DESIGN.md (papel de diario y bufanda).
+- `actionlint` no se pudo correr (descarga bloqueada); workflows revisados a mano.

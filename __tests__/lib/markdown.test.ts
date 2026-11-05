@@ -161,3 +161,10 @@ describe('renderMarkdown › hideTrailingTags', () => {
     expect(renderMarkdown('Texto\n\n#dev')).toContain('md-tag');
   });
 });
+
+describe('generateNotePreview › limpieza extra', () => {
+  it('quita fences, citas y etiquetas', () => {
+    const preview = generateNotePreview('> "Hola"\n\n```ts\nconst x = 1;\n```\n\n#dev #ideas');
+    expect(preview).toBe('"Hola" const x = 1;');
+  });
+});

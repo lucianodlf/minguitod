@@ -136,6 +136,12 @@ function NoteCardImpl({ note, maxHeight, wikilinkExists, onOpenWikilink, onOpen,
         )}
       </div>
 
+      {progress.total > 0 && progress.done === progress.total && (
+        <span className="sello" aria-hidden>
+          ¡Listo!
+        </span>
+      )}
+
       {/* Contenido: Markdown renderizado con fade al llegar a la altura máxima */}
       <button
         type="button"

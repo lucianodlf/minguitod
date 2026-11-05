@@ -287,7 +287,7 @@ export default function Home() {
           ) : visible.length === 0 ? (
             <EmptyState view={view} filtered={Boolean(activeTag || activeColor)} />
           ) : (
-            <>
+            <div className={settings.viewMode === 'list' ? 'mx-auto max-w-2xl' : undefined}>
               {pinned.length > 0 && (
                 <section className="mb-8" aria-labelledby="fijadas">
                   <h2 id="fijadas" className="mb-3 text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
@@ -310,7 +310,7 @@ export default function Home() {
                   {renderCards(others)}
                 </section>
               )}
-            </>
+            </div>
           )}
         </main>
       </div>
@@ -391,7 +391,7 @@ function EmptyState({ view, filtered }: { view: NoteView; filtered: boolean }) {
           ¡Anotalo en un papelito, que después se olvida!
         </div>
       </div>
-      <Isotipo bare className="size-28" />
+      <Isotipo className="size-28" />
       <p className="mt-4 max-w-sm text-muted-foreground">
         Escribí arriba
         <span className="pointer-coarse:hidden">

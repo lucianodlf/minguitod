@@ -77,6 +77,10 @@ Bombín negro (tinta) visto de frente, con un papelito blanco metido en la cinta
 
 Momento con autor: un papelito recién anotado **cae sobre la mesa** (`data-fresh`, 460ms: baja 14px, gira -2,2° y se acomoda). Solo al crear o duplicar, nunca al cargar la lista. Con `prefers-reduced-motion` no hay inclinación ni caída: solo un fundido de 200ms.
 
+Recompensas puntuales (no se repiten al recargar si no cambió el estado):
+- **Sello "¡Listo!"**: cuando una checklist queda completa, la tarjeta recibe un sello de goma rojo (Fraunces 800, borde doble, -8°, `multiply`) que cae con un golpe de 220ms. De noche es un cartel de neón tenue.
+- **Tinta fresca** (solo de día): el título de un papelito recién anotado tiene la tinta corrida y se seca en 1,1s. Es el par diurno del encendido del neón: de día se imprime, de noche se enciende.
+
 ## Voz
 
 Español rioplatense, claro y directo. Los controles nombran su acción ("Archivar", "Mandar a la papelera"). Un único guiño al personaje, en el estado vacío, dentro de un globo de diálogo como los de "Polémica en el bar".

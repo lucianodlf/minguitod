@@ -171,6 +171,9 @@ export function renderMarkdown(content: string, env: RenderEnv = {}): string {
 export function generateNotePreview(body: string, maxLength: number = 150): string {
   // Strip markdown syntax for preview
   const plainText = body
+    .replace(/```[^\n]*\n([\s\S]*?)```/g, '$1') // Code fences: keep the code, drop the fences
+    .replace(/^\s*>\s?/gm, '') // Blockquote markers
+    .replace(/(^|\s)#[\p{L}\p{N}_\-/]*\p{L}[\p{L}\p{N}_\-/]*/gu, '$1') // #tags (shown apart)
     .replace(/#{1,6}\s/g, '') // Remove headers
     .replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, '') // Remove checklist markers
     .replace(/\*\*(.+?)\*\*/g, '$1') // Remove bold
@@ -179,7 +182,7 @@ export function generateNotePreview(body: string, maxLength: number = 150): stri
     .replace(/\[\[([^\]]+)\]\]/g, '$1') // Wikilink
     .replace(/\[(.+?)\]\(.+?\)/g, '$1') // Remove links
     .replace(/`(.+?)`/g, '$1') // Remove inline code
-    .replace(/\n/g, ' ') // Replace newlines with spaces
+    .replace(/\s+/g, ' ') // Collapse whitespace and newlines
     .trim();
 
   if (plainText.length <= maxLength) return plainText;
