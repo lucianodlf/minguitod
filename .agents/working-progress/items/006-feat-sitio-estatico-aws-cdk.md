@@ -2,7 +2,7 @@
 id: "006"
 title: Sitio estático en AWS con CDK y subdominio Cloudflare
 type: feat
-status: backlog         # backlog | todo | doing | verify | done | blocked | dropped
+status: doing           # backlog | todo | doing | verify | done | blocked | dropped
 priority: alta          # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: M                 # S = 1 sesión | M = 2-3 | L = épica
 parent: "003"
@@ -12,7 +12,7 @@ ref: []
 sessions: 0             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-11-05
 closed:
 ---
 
@@ -48,3 +48,7 @@ Veredicto: verified | partial | failed
 
 ## Cierre
 <!-- La completa /wp-done: 2-3 líneas, commits, knowledge actualizado, futures. -->
+
+## Avance (2026-11-05, desde [009])
+- F1 y F2 hechas: `next.config.ts` con export estático; `infra/` con `SiteStack`, 7 tests y `cdk synth` sin credenciales. `budgetEmail` se pasa por `BUDGET_EMAIL` (no se versiona).
+- F3/F4 pendientes del usuario: `docs/deploy-aws.md` pasos 0-5 y scripts `infra/scripts/00..05`.

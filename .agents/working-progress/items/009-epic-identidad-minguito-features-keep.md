@@ -69,7 +69,7 @@ Analizar el proyecto completo (items pendientes, inbox, ideas de roadmap), propo
 - [x] C2 `DESIGN.md` y `PRODUCT.md` existen y los tokens de `globals.css` los respetan en claro y oscuro.
 - [x] C3 Isotipo nuevo usado en favicon, header y PWA.
 - [x] C4 Colores, tags, archivo, papelera, checklists, wikilinks/backlinks, autocompletado, export/import y PWA funcionan en la app (verificado con Playwright sobre el build estático).
-- [x] C5 `cd infra && pnpm test && pnpm cdk synth` pasa sin credenciales.
+- [x] C5 `cd infra && pnpm test && pnpm synth` pasa sin credenciales.
 - [ ] C6 Revisión visual del usuario (manual).
 
 ## Plan
