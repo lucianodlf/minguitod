@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -8,74 +11,271 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   Design tokens — paleta de colores del sistema (canon shadcn)
-   Light: blanco / slate neutro / blue accent
-   Dark:  slate-900 / slate-800 / blue-400 accent
+   Sistema "Papelitos" — ver DESIGN.md
+   Claro: papel de diario + tinta. Oscuro: foto de noche (carbón cálido).
    ============================================================ */
 :root {
-  --background:           #ffffff;
-  --foreground:           #0f172a;
-  --card:                 #ffffff;
-  --card-foreground:      #0f172a;
-  --popover:              #ffffff;
-  --popover-foreground:   #0f172a;
-  --primary:              #2563eb;  /* blue-600 */
-  --primary-foreground:   #ffffff;
-  --secondary:            #f1f5f9;  /* slate-100 */
-  --secondary-foreground: #334155;  /* slate-700 */
-  --muted:                #f8fafc;  /* slate-50 */
-  --muted-foreground:     #64748b;  /* slate-500 */
-  --accent:               #f1f5f9;  /* hover de items */
-  --accent-foreground:    #0f172a;
-  --destructive:          #dc2626;  /* red-600 */
-  --border:               #e2e8f0;  /* slate-200 */
-  --input:                #cbd5e1;  /* slate-300 */
-  --ring:                 #2563eb;
-  --radius:               0.5rem;
+  --background:           #f2ece0;  /* papel de diario */
+  --foreground:           #1f1b16;  /* tinta */
+  --card:                 #fffdf8;  /* servilleta */
+  --card-foreground:      #1f1b16;
+  --popover:              #fffdf8;
+  --popover-foreground:   #1f1b16;
+  --primary:              #1f1b16;  /* acción principal en tinta */
+  --primary-foreground:   #fffaf2;
+  --secondary:            #e8dfcf;
+  --secondary-foreground: #2d2620;
+  --muted:                #ebe4d6;
+  --muted-foreground:     #665a4e;  /* sepia */
+  --accent:               #e6ddcc;  /* hover de ítems */
+  --accent-foreground:    #1f1b16;
+  --destructive:          #a3221a;
+  --border:               #dccfb9;
+  --input:                #cbbda6;
+  --ring:                 #b02a20;
+  --brand:                #b02a20;  /* rojo cartel */
+  --brand-foreground:     #fffaf2;
+  --brand-inverse:        #f08376;  /* rojo sobre superficies invertidas (toasts) */
+  --ocre:                 #c08a2e;
+  --radius: 0.75rem;
+
+  /* Papelitos */
+  --note-servilleta: #fffdf8;
+  --note-boleto:     #f7d9d0;
+  --note-manteca:    #f6e8b6;
+  --note-madera:     #ecdab9;
+  --note-mate:       #dde5c3;
+  --note-celeste:    #d4e4ef;
+  --note-lila:       #e5d9ec;
+  --note-tiza:       #e3e0da;
+
+  --tape: rgba(236, 222, 186, 0.82);
+  --tape-edge: rgba(120, 96, 60, 0.22);
+  --wool: #b02a20;  /* lana de la bufanda */
+  /* Neón: apagado de día (un cartel con la luz apagada no brilla) */
+  --neon: var(--brand);
+  --neon-glow: none;
+  --neon-glow-soft: none;
+  --shadow-lift: 0 10px 24px -14px rgba(52, 38, 22, 0.45), 0 2px 6px -2px rgba(52, 38, 22, 0.12);
 
   /* Editor */
-  --editor-bg:      #ffffff;
-  --editor-gutter:  #f8fafc;
-  --editor-border:  #e2e8f0;
-  --editor-text:    #0f172a;
-  --editor-gutter-text: #94a3b8;
-  --editor-active-line: #f1f5f9;
-  --editor-selection: #dbeafe;
-  --editor-cursor:  #2563eb;
+  --editor-bg:          transparent;  /* el editor escribe sobre el papelito */
+  --editor-gutter:      transparent;
+  --editor-border:      color-mix(in oklab, var(--foreground) 10%, transparent);
+  --editor-text:        #1f1b16;
+  --editor-gutter-text: #8c7f70;
+  --editor-active-line: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --editor-selection:   #f1d8cf;
+  --editor-cursor:      #b02a20;
+
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-body:    "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code:    "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark {
-  --background:           #0f172a;  /* slate-900 */
-  --foreground:           #f1f5f9;
-  --card:                 #1e293b;  /* slate-800 */
-  --card-foreground:      #f1f5f9;
-  --popover:              #1e293b;
-  --popover-foreground:   #f1f5f9;
-  --primary:              #60a5fa;  /* blue-400 */
-  --primary-foreground:   #0f172a;
-  --secondary:            #334155;  /* slate-700 */
-  --secondary-foreground: #e2e8f0;
-  --muted:                #1e293b;
-  --muted-foreground:     #94a3b8;  /* slate-400 */
-  --accent:               #334155;
-  --accent-foreground:    #f1f5f9;
-  --destructive:          #ef4444;  /* red-500 */
-  --border:               #334155;
-  --input:                #475569;  /* slate-600 */
-  --ring:                 #60a5fa;
+  --background:           #15130f;  /* carbón */
+  --foreground:           #ece4d4;
+  --card:                 #1f1c17;
+  --card-foreground:      #ece4d4;
+  --popover:              #24201b;
+  --popover-foreground:   #ece4d4;
+  --primary:              #ece4d4;
+  --primary-foreground:   #15130f;
+  --secondary:            #2a2520;
+  --secondary-foreground: #e2d9c8;
+  --muted:                #1b1814;
+  --muted-foreground:     #ab9f8d;
+  --accent:               #2c2722;
+  --accent-foreground:    #ece4d4;
+  --destructive:          #f0705f;
+  --border:               #36302a;
+  --input:                #4a4239;
+  --ring:                 #f08376;
+  --brand:                #f08376;
+  --brand-foreground:     #15130f;
+  --brand-inverse:        #b02a20;
+  --ocre:                 #d7a548;
 
-  /* Editor */
-  --editor-bg:      #0f172a;  /* slate-900 */
-  --editor-gutter:  #020617;  /* slate-950 */
-  --editor-border:  #334155;
-  --editor-text:    #e2e8f0;  /* slate-200 */
-  --editor-gutter-text: #64748b;
-  --editor-active-line: rgba(30, 41, 59, 0.8);
-  --editor-selection: #1e3a5f;
-  --editor-cursor:  #60a5fa;
+  --note-servilleta: #1f1c17;
+  --note-boleto:     #3a2420;
+  --note-manteca:    #38301d;
+  --note-madera:     #3a2d1f;
+  --note-mate:       #262f1e;
+  --note-celeste:    #1d2a34;
+  --note-lila:       #2c2434;
+  --note-tiza:       #2a2926;
+
+  --tape: rgba(214, 200, 166, 0.3);
+  --tape-edge: rgba(0, 0, 0, 0.25);
+  --iso-tile: #24201b;
+  --iso-stroke: rgba(236, 228, 212, 0.85);
+  --wool: #8f2a22;  /* de noche la bufanda sigue siendo lana, no luz */
+  /* Neón del bar de noche: solo en carteles (wordmark, globo, foco, ítem activo) */
+  --neon: #ff7a66;
+  --neon-glow:
+    0 0 1px color-mix(in oklab, var(--neon) 90%, transparent),
+    0 0 7px color-mix(in oklab, var(--neon) 55%, transparent),
+    0 0 20px color-mix(in oklab, var(--neon) 30%, transparent);
+  --neon-glow-soft:
+    0 0 6px color-mix(in oklab, var(--neon) 35%, transparent),
+    0 0 18px color-mix(in oklab, var(--neon) 18%, transparent);
+  --shadow-lift: 0 12px 28px -14px rgba(0, 0, 0, 0.75), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+
+  --editor-bg:          transparent;
+  --editor-gutter:      transparent;
+  --editor-border:      color-mix(in oklab, var(--foreground) 10%, transparent);
+  --editor-text:        #ece4d4;
+  --editor-gutter-text: #7d7262;
+  --editor-active-line: rgba(236, 228, 212, 0.04);
+  --editor-selection:   #4a2a24;
+  --editor-cursor:      #f08376;
 }
 
-/* CodeMirror base */
+/* ---------- Superficies del navegador ---------- */
+::selection {
+  background: color-mix(in oklab, var(--brand) 26%, transparent);
+  color: inherit;
+}
+
+html {
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+  scrollbar-width: thin;
+  accent-color: var(--brand);
+  caret-color: var(--brand);
+}
+
+/* ---------- Firma: la bufanda (franja a cuadros) ---------- */
+.bufanda {
+  height: 7px;
+  background-color: var(--wool);
+  background-image:
+    repeating-linear-gradient(90deg,
+      transparent 0 10px,
+      color-mix(in oklab, var(--foreground) 70%, transparent) 10px 14px,
+      transparent 14px 18px,
+      color-mix(in oklab, var(--ocre) 85%, transparent) 18px 20px,
+      transparent 20px 28px),
+    linear-gradient(180deg,
+      transparent 0 2px,
+      color-mix(in oklab, var(--card) 45%, transparent) 2px 4px,
+      transparent 4px 6px);
+}
+
+/* ---------- Papelitos (tarjetas de nota) ---------- */
+.papelito {
+  transition: box-shadow 180ms var(--ease-out-expo), transform 180ms var(--ease-out-expo), border-color 180ms;
+}
+
+.papelito:hover,
+.papelito:focus-within {
+  box-shadow: var(--shadow-lift);
+  border-color: transparent;
+  transform: rotate(-0.4deg);
+}
+
+.papelito[data-pinned="true"]::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -2deg;
+  background: var(--tape);
+  border-left: 1px dashed var(--tape-edge);
+  border-right: 1px dashed var(--tape-edge);
+  box-shadow: 0 1px 2px -1px var(--tape-edge);
+  pointer-events: none;
+}
+
+.papelito .note-fade {
+  mask-image: linear-gradient(180deg, #000 calc(100% - 3rem), transparent);
+}
+
+/* Sello "¡Listo!": checklist completa, como el sello de goma de la libreta del bar */
+.sello {
+  position: absolute;
+  top: 0.55rem;
+  right: 2.6rem;
+  padding: 0.1rem 0.45rem 0.05rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+  border: 3px double color-mix(in oklab, var(--brand) 85%, transparent);
+  border-radius: 0.35rem;
+  rotate: -8deg;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+  animation: sello-golpe 220ms var(--ease-out-expo) both;
+}
+
+.dark .sello {
+  mix-blend-mode: normal;
+  color: color-mix(in oklab, var(--neon) 75%, #fff3e6);
+  border-color: color-mix(in oklab, var(--neon) 80%, transparent);
+  text-shadow: var(--neon-glow-soft);
+  opacity: 0.92;
+}
+
+@keyframes sello-golpe {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
+/* Momento con autor: un papelito recién anotado cae sobre la mesa y se acomoda */
+.papelito[data-fresh="true"] {
+  animation: papelito-cae 460ms var(--ease-out-expo) both;
+}
+
+/* De día, el título recién escrito tiene la tinta fresca y se seca */
+:root:not(.dark) .papelito[data-fresh="true"] h3 {
+  animation: tinta-fresca 1100ms ease-out both;
+}
+
+@keyframes tinta-fresca {
+  from {
+    text-shadow: 0 0 1.6px color-mix(in oklab, var(--foreground) 60%, transparent);
+  }
+}
+
+@keyframes papelito-cae {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-2.2deg) scale(0.97);
+    box-shadow: var(--shadow-lift);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .papelito[data-fresh="true"] {
+    animation: papelito-aparece 200ms linear both;
+  }
+  @keyframes papelito-aparece {
+    from { opacity: 0; }
+  }
+  .papelito, .papelito:hover, .papelito:focus-within {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- CodeMirror ---------- */
 .cm-editor {
   height: 100%;
   font-size: 14px;
@@ -84,7 +284,8 @@
 }
 
 .cm-scroller {
-  font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-code);
+  line-height: 1.65;
 }
 
 .cm-gutters {
@@ -93,125 +294,262 @@
   border-right: 1px solid var(--editor-border);
 }
 
-.cm-activeLineGutter {
-  background-color: var(--editor-active-line);
-}
-
+.cm-activeLineGutter,
 .cm-activeLine {
   background-color: var(--editor-active-line);
 }
 
-.dark .cm-cursor {
+.cm-editor .cm-cursor {
   border-left-color: var(--editor-cursor);
+  border-left-width: 2px;
 }
 
-.dark .cm-selectionBackground {
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
   background-color: var(--editor-selection) !important;
 }
 
-/* Markdown preview — overrides sobre @tailwindcss/typography */
-/* Light: fondo blanco, texto oscuro (plugin prose-slate lo maneja) */
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+/* #etiquetas dentro del editor, igual que en la vista previa */
+.cm-md-tag {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* Autocompletado (magic commands, [[ y #) */
+.cm-tooltip.cm-tooltip-autocomplete {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+
+.cm-tooltip.cm-tooltip-autocomplete > ul {
+  font-family: var(--font-body) !important;
+  max-height: 16rem;
+  padding: 0.25rem;
+}
+
+.cm-tooltip.cm-tooltip-autocomplete > ul > li {
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.35rem;
+  line-height: 1.3;
+}
+
+.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.cm-completionDetail {
+  margin-left: 0.75rem;
+  color: var(--muted-foreground);
+  font-style: normal;
+  font-size: 0.8em;
+}
+
+.cm-completionIcon {
+  display: none;
+}
+
+.cm-tooltip.cm-completionInfo {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+/* ---------- Markdown renderizado ---------- */
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-links: var(--brand);
+  --tw-prose-quotes: var(--muted-foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-hr: var(--border);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+  color: var(--foreground);
+}
+
+.prose :where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+.prose a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
 .prose pre {
-  background-color: #1e293b;
-  color: #e2e8f0;
+  background-color: color-mix(in oklab, var(--foreground) 92%, var(--background));
+  color: var(--background);
+  font-family: var(--font-code);
+  border-radius: 0.5rem;
+}
+
+.dark .prose pre {
+  background-color: color-mix(in oklab, var(--background) 70%, black);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.prose code {
+  font-family: var(--font-code);
 }
 
 .prose code:not(pre code) {
-  background-color: #f1f5f9;
-  color: #be185d;
-  padding: 0.125rem 0.375rem;
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  padding: 0.1rem 0.35rem;
   border-radius: 0.25rem;
   font-size: 0.875em;
+  font-weight: 500;
 }
 
-/* Dark: fondo slate-900, texto slate-100 */
-.dark .prose {
-  color: #cbd5e1;  /* slate-300 — texto base legible */
+.prose code:not(pre code)::before,
+.prose code:not(pre code)::after {
+  content: none;
 }
 
-.dark .prose h1 { color: #93c5fd; }  /* blue-300 */
-.dark .prose h2 { color: #6ee7b7; }  /* emerald-300 */
-.dark .prose h3, .dark .prose h4 { color: #a5b4fc; }  /* indigo-300 */
-
-.dark .prose strong { color: #fde68a; }  /* amber-200 */
-.dark .prose em { color: #f0abfc; }      /* fuchsia-300 */
-
-.dark .prose pre {
-  background-color: #020617;
-  border: 1px solid #334155;
-  color: #e2e8f0;
+.prose blockquote {
+  font-style: normal;
 }
 
-.dark .prose code:not(pre code) {
-  background-color: #1e293b;
-  color: #fda4af;  /* rose-300 */
-  border: 1px solid #334155;
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
 }
 
-.dark .prose blockquote {
-  border-left-color: #3b82f6;
-  color: #94a3b8;
-  background-color: rgba(59, 130, 246, 0.05);
+/* Etiquetas #tag */
+.md-tag {
+  color: var(--brand);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 0.25rem;
 }
 
-.dark .prose a {
-  color: #60a5fa;
-  text-decoration-color: #3b82f6;
+.md-tag:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.dark .prose a:hover { color: #93c5fd; }
+/* Wikilinks [[...]] */
+.wikilink {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 
-.dark .prose hr { border-color: #334155; }
+.wikilink[data-missing="true"] {
+  text-decoration-style: dashed;
+  text-decoration-color: color-mix(in oklab, var(--brand) 60%, transparent);
+}
 
-.dark .prose table thead { background-color: #1e293b; }
-.dark .prose table thead th { color: #94a3b8; }
-.dark .prose table tbody tr { border-color: #334155; }
-.dark .prose table tbody tr:nth-child(even) { background-color: #0f172a; }
+/* Checklists - [ ] */
+.prose ul.contains-task-list {
+  list-style: none;
+  padding-left: 0.25rem;
+}
 
-.dark .prose ul li::marker { color: #475569; }
-.dark .prose ol li::marker { color: #475569; }
+.prose li.task-list-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-left: 0;
+}
 
-/* Smooth transitions */
-* {
-  transition-property: background-color, border-color, color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
+.prose li.task-list-item > p {
+  margin: 0;
+}
+
+.prose li.task-list-item[data-checked="true"] {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}
+
+.task-list-item-checkbox {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex: none;
+  translate: 0 0.15rem;
+  cursor: pointer;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 55%, transparent);
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--card) 35%, transparent);
+  transition: background-color 150ms var(--ease-out-expo), border-color 150ms;
+}
+
+.task-list-item-checkbox::after {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--background);
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
+  scale: 0;
+  transition: scale 160ms var(--ease-out-expo);
+}
+
+.task-list-item-checkbox:checked {
+  background: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.task-list-item-checkbox:checked::after {
+  scale: 1;
+}
+
+.task-list-item-checkbox:hover {
+  border-color: var(--foreground);
+}
+
+/* Markdown compacto dentro de tarjetas */
+.prose-card {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose-card :where(h1, h2, h3, h4, h5, h6) {
+  font-size: 1rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.prose-card :where(p, ul, ol, pre, blockquote, table) {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.prose-card :where(li) {
+  margin: 0.1rem 0;
+}
+
+.prose-card > :first-child {
+  margin-top: 0;
 }
 
 /* Custom scrollbar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #475569;
-}
-
-.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
-}
-
-/* Firefox scrollbar */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #d1d5db transparent;
-}
-
-.dark .custom-scrollbar {
-  scrollbar-color: #475569 transparent;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
 }
 
 @theme inline {
@@ -233,12 +571,18 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-ocre: var(--ocre);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-code);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.66);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-xl: calc(var(--radius) * 1.33);
+  --radius-2xl: calc(var(--radius) * 1.66);
+  --radius-3xl: calc(var(--radius) * 2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
@@ -247,9 +591,134 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "ss01";
   }
-  html {
-    @apply font-sans;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* De noche el anillo de foco brilla apenas (no en campos de texto: ahí el foco es el caret) */
+  .dark :focus-visible:not(input, textarea, [contenteditable]) {
+    box-shadow: var(--neon-glow-soft);
+  }
+}
+
+/* Foco de teclado en la tarjeta: el botón invisible "Abrir nota" dibuja el anillo */
+.papelito:has(> .card-open:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Wordmark: la "D" es un cartel. De día, tinta impresa con un leve
+   corrimiento de registro; de noche, un tubo de neón que se enciende
+   una vez por sesión (ver DESIGN.md › Neón).
+   ============================================================ */
+.wordmark-d {
+  color: var(--brand);
+  text-shadow: 0.7px 0.4px 0 color-mix(in oklab, var(--ocre) 45%, transparent);
+}
+
+.dark .wordmark-d {
+  color: color-mix(in oklab, var(--neon) 70%, #fff3e6);
+  text-shadow: var(--neon-glow);
+}
+
+.dark .wordmark-d[data-ignite="true"] {
+  animation: neon-ignite 900ms steps(1, end) 250ms both;
+}
+
+@keyframes neon-ignite {
+  0%   { color: color-mix(in oklab, var(--neon) 35%, var(--background)); text-shadow: none; }
+  12%  { color: color-mix(in oklab, var(--neon) 70%, #fff3e6); text-shadow: var(--neon-glow); }
+  18%  { color: color-mix(in oklab, var(--neon) 35%, var(--background)); text-shadow: none; }
+  34%  { color: color-mix(in oklab, var(--neon) 70%, #fff3e6); text-shadow: var(--neon-glow); }
+  40%  { color: color-mix(in oklab, var(--neon) 45%, var(--background)); text-shadow: none; }
+  100% { color: color-mix(in oklab, var(--neon) 70%, #fff3e6); text-shadow: var(--neon-glow); }
+}
+
+/* Ítem activo de la navegación: de noche, un tubo encendido a la izquierda */
+.nav-active-tube {
+  position: relative;
+}
+
+.dark .nav-active-tube::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 2.5px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--neon) 75%, #fff3e6);
+  box-shadow: var(--neon-glow);
+}
+
+
+/* Globo del estado vacío: de noche, cartel encendido */
+.globo-cartel {
+  position: relative;
+}
+
+.dark .globo-cartel {
+  border-color: var(--neon);
+  box-shadow: none;
+  /* drop-shadow sigue la silueta: globo y cola brillan como un solo tubo */
+  filter:
+    drop-shadow(0 0 1px color-mix(in oklab, var(--neon) 90%, transparent))
+    drop-shadow(0 0 6px color-mix(in oklab, var(--neon) 45%, transparent))
+    drop-shadow(0 0 16px color-mix(in oklab, var(--neon) 22%, transparent));
+  text-shadow: 0 0 10px color-mix(in oklab, var(--neon) 30%, transparent);
+}
+
+.dark .globo-cartel::after {
+  border-color: color-mix(in oklab, var(--neon) 80%, transparent);
+}
+
+/* Buscador del header: al pasar, la luz del cartel se refleja en el borde */
+.search-trigger {
+  transition: background-color 180ms, box-shadow 220ms var(--ease-out-expo);
+}
+
+.dark .search-trigger:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neon) 30%, transparent), 0 0 18px -6px color-mix(in oklab, var(--neon) 40%, transparent);
+}
+
+/* Toasts con cola de globo de diálogo ("Polémica en el bar") */
+[data-sonner-toast][data-front="true"].globo-toast::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: var(--foreground);
+  rotate: 45deg;
+  border-radius: 0 0 3px 0;
+}
+
+/* Scroller horizontal (mobile): fundido al borde para insinuar que sigue */
+.scroll-fade-x {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+}
+
+/* Destinos táctiles: 44px mínimos en pantallas de puntero grueso */
+@media (pointer: coarse) {
+  .touch-44 {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark .wordmark-d[data-ignite="true"],
+  .sello,
+  :root:not(.dark) .papelito[data-fresh="true"] h3 {
+    animation: none;
+  }
+  .task-list-item-checkbox,
+  .task-list-item-checkbox::after {
+    transition: none;
   }
 }

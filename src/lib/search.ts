@@ -8,14 +8,14 @@ export function searchNotes(notes: Note[], query: string): Note[] {
   const fuse = new Fuse(notes, {
     keys: [
       { name: 'title', weight: 0.5 },
+      { name: 'tags', weight: 0.35 },
       { name: 'body', weight: 0.3 },
-      // Future fields when implemented in data model:
-      // { name: 'tags', weight: 0.2 },
     ],
     threshold: 0.4,
     includeScore: true,
   });
 
-  const results = fuse.search(query);
+  // `#tag` busca por etiqueta: se quita el `#` para que Fuse compare contra `tags`.
+  const results = fuse.search(query.trim().replace(/^#/, ''));
   return results.map((result) => result.item);
 }

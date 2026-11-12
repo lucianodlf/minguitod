@@ -1,24 +1,24 @@
-<svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
-  <g fill="none" stroke="#1c3a63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M110,20 C104,10 92,6 84,10 C78,4 66,4 60,12 C48,10 38,18 38,28 C26,26 16,34 16,46 C8,50 4,60 8,70 C2,78 2,90 10,96 C6,106 10,118 20,122 C18,132 24,142 34,144 C34,154 42,162 52,160 C56,168 68,172 76,166 C82,172 92,170 96,162"></path>
-    <path d="M110,20 L110,158"></path>
-    <path d="M96,162 C102,168 108,166 110,158"></path>
-    <path d="M110,20 C116,10 128,6 136,10 C142,4 154,4 160,12 C172,10 182,18 182,28 C194,26 204,34 204,46 C212,50 216,60 212,70 C218,78 218,90 210,96 C214,106 210,118 200,122 C202,132 196,142 186,144 C186,154 178,162 168,160 C164,168 152,172 144,166 C138,172 128,170 124,162 C118,168 112,166 110,158"></path>
-    <path d="M148,44 C154,50 154,58 148,64" stroke-width="5.5"></path>
-    <path d="M150,88 C158,96 168,94 174,86" stroke-width="5.5"></path>
-  </g>
-  <g stroke="#8b90da" stroke-width="7" stroke-linecap="round" fill="none">
-    <path d="M55,58 L55,96"></path>
-    <path d="M73,58 L73,96"></path>
-    <path d="M45,68 L83,68"></path>
-    <path d="M45,86 L83,86"></path>
-  </g>
-  <g stroke="#8b90da" stroke-width="6.5" stroke-linecap="round" fill="none">
-    <path d="M46,110 L74,110"></path>
-    <path d="M46,122 L64,122"></path>
-  </g>
-  <g stroke="#57c9b8" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M136,102 L150,114 L136,126"></path>
-    <path d="M154,126 L176,126"></path>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>MinguitoD</title>
+  <rect width="512" height="512" rx="112" fill="#f2ece0"/>
+  <g transform="translate(256 290) scale(1.1) rotate(-6) translate(-256 -290)">
+    <!-- copa del bombín -->
+    <path d="M134 334 C134 186 184 128 256 128 C328 128 378 186 378 334 Z" fill="#1f1b16"/>
+    <path d="M178 214 C186 180 208 158 236 150" fill="none" stroke="#fffdf8" stroke-opacity=".3" stroke-width="12" stroke-linecap="round"/>
+    <!-- papelito metido en la cinta -->
+    <g transform="rotate(13 338 262)">
+      <rect x="292" y="186" width="100" height="128" rx="6" fill="#fffdf8" stroke="#1f1b16" stroke-width="8"/>
+      <g stroke="#b02a20" stroke-width="14" stroke-linecap="round">
+        <path d="M325 208 L318 264"/>
+        <path d="M358 208 L351 264"/>
+        <path d="M309 226 L368 226"/>
+        <path d="M306 250 L365 250"/>
+      </g>
+    </g>
+    <!-- cinta -->
+    <path d="M136 290 L376 290 L378 336 L134 336 Z" fill="#3b332b"/>
+    <path d="M136 290 L376 290" stroke="#f2ece0" stroke-width="5"/>
+    <!-- ala -->
+    <path d="M62 348 C62 314 116 330 256 330 C396 330 450 314 450 348 C450 382 374 404 256 404 C138 404 62 382 62 348 Z" fill="#1f1b16"/>
   </g>
 </svg>

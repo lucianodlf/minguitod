@@ -1,0 +1,27 @@
+{
+  "name": "minguitod-infra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Infraestructura de MinguitoD: S3 privado + CloudFront (OAC), certificado ACM, Budget y rol OIDC para GitHub Actions.",
+  "packageManager": "pnpm@10.30.2",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "jest",
+    "cdk": "cdk",
+    "synth": "cdk synth --quiet",
+    "diff": "cdk diff"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.275.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^24.19.2",
+    "aws-cdk": "2.1147.0",
+    "jest": "29.7.0",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "5.9.3"
+  }
+}

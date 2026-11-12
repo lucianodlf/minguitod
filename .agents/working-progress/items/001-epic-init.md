@@ -35,7 +35,7 @@ El proyecto se derivó de ~/Projects/notesmd/ y la decisión es continuarlo aqu�
 - [ ] C1 El usuario confirma el estado resumido en `.agents/working-progress/STATUS.md` y `PROJECT.md`.
 - [ ] C2 Decidida la reconciliación con notesmd (qué traer, qué hacer con el remoto).
 - [ ] C3 Las ideas del INBOX quedaron descartadas o convertidas en ítems priorizados.
-- [ ] C4 Verificación de punta a punta: `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` pasa en este directorio.
+- [x] C4 Verificación de punta a punta: `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` pasa en este directorio.
 
 
 ## Fuera de alcance

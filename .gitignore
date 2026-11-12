@@ -2,6 +2,10 @@
 
 # dependencies
 /node_modules
+/infra/node_modules
+
+# cdk
+/infra/cdk.out
 /.pnp
 .pnp.*
 .yarn/*
@@ -40,3 +44,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .agents/working-progress/_scratch/
+/infra/cdk-outputs.json

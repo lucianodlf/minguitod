@@ -1,5 +1,10 @@
 # Inbox
 
+## Procesado por [009] (2026-11-05)
+- Hecho: tags, colores, wikilinks/backlinks, magic commands, export/import, PWA, plantillas y nota diaria (como comandos `/`), tests de NoteCard y store; `alert()` y confirmación de borrado tachados en `docs/ROADMAP.md`.
+- Sigue abierto: HTML crudo (DOMPurify), Mermaid, focus mode / vista dividida, drag & drop, recordatorios, historial de versiones, encriptación, IA, colaboración, extensión de navegador, app nativa.
+- Nuevo: CSP con hash del script de tema (diferido desde [006]); `actionlint` sobre los workflows (no se pudo correr en la sesión remota).
+
 ## Ideas del roadmap sin revisar (2026-10-28)
 Origen: `docs/ROADMAP.md` y `.agents/working-context/ROADMAP-generalista-ideas.md`. Ninguna está validada; pasar a ítem solo si el usuario la confirma.
 

@@ -1,438 +1,556 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { EditorView } from '@codemirror/view';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Decoration,
+  EditorView,
+  MatchDecorator,
+  ViewPlugin,
+  keymap,
+  lineNumbers,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  placeholder,
+  type DecorationSet,
+  type ViewUpdate,
+} from '@codemirror/view';
 import { EditorState, Prec } from '@codemirror/state';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
-import { defaultKeymap, history, historyKeymap, undo, redo } from '@codemirror/commands';
-import { keymap as keymapFacet } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap, indentLess, indentMore, undo, redo } from '@codemirror/commands';
 import { syntaxHighlighting, HighlightStyle, bracketMatching } from '@codemirror/language';
-import { tags } from '@lezer/highlight';
-import { lineNumbers, highlightActiveLineGutter, highlightActiveLine } from '@codemirror/view';
-import { Undo2, Redo2, Eye, Pencil, Trash2, Pin, X } from 'lucide-react';
-import type { Note } from '@/lib/types';
-import { useNotesStore } from '@/lib/store';
-import { renderMarkdown } from '@/lib/markdown';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { autocompletion, acceptCompletion, closeCompletion, completionKeymap, completionStatus } from '@codemirror/autocomplete';
+import { tags as t } from '@lezer/highlight';
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@/components/ui/alert-dialog';
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  CopyPlus,
+  Eye,
+  Link2,
+  ListChecks,
+  MoreVertical,
+  Palette,
+  Pencil,
+  Pin,
+  Redo2,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
+import type { Note, NoteColor } from '@/lib/types';
+import { useNotesStore, type EditorState as EditorUiState } from '@/lib/store';
+import { renderMarkdown } from '@/lib/markdown';
+import { getBacklinks } from '@/lib/links';
+import { createNote, noteColor } from '@/lib/notes';
+import { extractTags } from '@/lib/tags';
+import { toChecklist, toggleTaskAtLine } from '@/lib/tasks';
+import { countTags } from '@/lib/tags';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
-import { Separator } from '@/components/ui/separator';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ColorPicker } from '@/components/ColorPicker';
+import { handleMarkdownClick } from '@/components/markdown-interactions';
+import { useNoteActions } from '@/components/useNoteActions';
+import { useNoteLinks } from '@/components/useNoteLinks';
+import { slashSource, tagSource, wikilinkSource } from '@/components/editor/completions';
+import { cn } from '@/lib/utils';
 
-interface NoteEditorProps {
-  note: Note | null;
-  onClose: () => void;
+// Resaltado Markdown en la paleta "Papelitos": tinta, rojo cartel, sepia y ocre (contraste AA).
+const lightHighlight = HighlightStyle.define([
+  { tag: t.heading1, color: '#1f1b16', fontWeight: '700', fontSize: '1.15em' },
+  { tag: t.heading2, color: '#1f1b16', fontWeight: '700', fontSize: '1.08em' },
+  { tag: [t.heading3, t.heading4, t.heading5, t.heading6], color: '#1f1b16', fontWeight: '650' },
+  { tag: t.strong, color: '#1f1b16', fontWeight: '700' },
+  { tag: t.emphasis, color: '#4a3f35', fontStyle: 'italic' },
+  { tag: t.strikethrough, color: '#665a4e', textDecoration: 'line-through' },
+  { tag: [t.link, t.url], color: '#9a2419' },
+  { tag: t.monospace, color: '#7a4a12' },
+  { tag: [t.processingInstruction, t.meta, t.punctuation, t.contentSeparator], color: '#8c7f70' },
+  { tag: t.quote, color: '#665a4e', fontStyle: 'italic' },
+  { tag: [t.keyword, t.atom, t.bool], color: '#9a2419' },
+  { tag: [t.string, t.regexp], color: '#4f6b3a' },
+  { tag: t.number, color: '#8a5a12' },
+  { tag: t.comment, color: '#8c7f70', fontStyle: 'italic' },
+]);
+
+const darkHighlight = HighlightStyle.define([
+  { tag: t.heading1, color: '#fff7e8', fontWeight: '700', fontSize: '1.15em' },
+  { tag: t.heading2, color: '#fff7e8', fontWeight: '700', fontSize: '1.08em' },
+  { tag: [t.heading3, t.heading4, t.heading5, t.heading6], color: '#fff7e8', fontWeight: '650' },
+  { tag: t.strong, color: '#fff7e8', fontWeight: '700' },
+  { tag: t.emphasis, color: '#d9cfbd', fontStyle: 'italic' },
+  { tag: t.strikethrough, color: '#ab9f8d', textDecoration: 'line-through' },
+  { tag: [t.link, t.url], color: '#f08376' },
+  { tag: t.monospace, color: '#e3b866' },
+  { tag: [t.processingInstruction, t.meta, t.punctuation, t.contentSeparator], color: '#8f8371' },
+  { tag: t.quote, color: '#ab9f8d', fontStyle: 'italic' },
+  { tag: [t.keyword, t.atom, t.bool], color: '#f08376' },
+  { tag: [t.string, t.regexp], color: '#b5c98f' },
+  { tag: t.number, color: '#e3b866' },
+  { tag: t.comment, color: '#8f8371', fontStyle: 'italic' },
+]);
+
+const baseTheme = EditorView.theme({
+  '&': { height: '100%', backgroundColor: 'transparent' },
+  '.cm-scroller': { overflow: 'auto' },
+  '.cm-content': { padding: '0.25rem 0 2rem', caretColor: 'var(--editor-cursor)' },
+  '.cm-line': { padding: '0 0.25rem' },
+  '.cm-gutters': { backgroundColor: 'transparent', border: 'none' },
+  '.cm-activeLine': { backgroundColor: 'transparent' },
+  '.cm-placeholder': { color: 'var(--muted-foreground)' },
+});
+
+// #etiquetas en la fuente con el mismo rojo que en la vista previa
+const tagMatcher = new MatchDecorator({
+  regexp: /(?<=^|[\s(])#[\p{L}\p{N}_\-/]*\p{L}[\p{L}\p{N}_\-/]*/gu,
+  decoration: Decoration.mark({ class: 'cm-md-tag' }),
+});
+
+const tagHighlight = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = tagMatcher.createDeco(view);
+    }
+    update(update: ViewUpdate) {
+      this.decorations = tagMatcher.updateDeco(update, this.decorations);
+    }
+  },
+  { decorations: (v) => v.decorations },
+);
+
+const LIST_LINE = /^\s*(?:[-*+]|\d+[.)])\s/;
+
+type Snapshot = Pick<Note, 'title' | 'body' | 'color' | 'pinned' | 'archived'>;
+
+function sameSnapshot(a: Snapshot, b: Snapshot): boolean {
+  return (
+    a.title === b.title &&
+    a.body === b.body &&
+    (a.color ?? 'servilleta') === (b.color ?? 'servilleta') &&
+    Boolean(a.pinned) === Boolean(b.pinned) &&
+    Boolean(a.archived) === Boolean(b.archived)
+  );
 }
 
-// Custom dark theme for CodeMirror — colores del fondo/gutter/cursor gobernados por globals.css vía --editor-*
-const darkTheme = EditorView.theme({
-  '.cm-content': {
-    caretColor: '#60a5fa',
-  },
-}, { dark: true });
+interface NoteEditorProps {
+  editor: Extract<EditorUiState, { open: true }>;
+}
 
-// Light theme for CodeMirror
-const lightTheme = EditorView.theme({
-  '.cm-content': {
-    caretColor: '#2563eb',
-  },
-}, { dark: false });
+export function NoteEditor({ editor }: NoteEditorProps) {
+  const initialNote = useNotesStore((s) => (editor.noteId ? s.notes.find((n) => n.id === editor.noteId) : undefined));
+  const addNote = useNotesStore((s) => s.addNote);
+  const updateNote = useNotesStore((s) => s.updateNote);
+  const closeEditor = useNotesStore((s) => s.closeEditor);
+  const setActiveTag = useNotesStore((s) => s.setActiveTag);
+  const allNotes = useNotesStore((s) => s.notes);
+  const resolvedTheme = useNotesStore((s) => s.resolvedTheme);
+  const showLineNumbers = useNotesStore((s) => s.settings.lineNumbers);
+  const actions = useNoteActions();
+  const { wikilinkExists, openWikilink } = useNoteLinks();
 
-// Syntax highlighting — dark mode (contraste WCAG AA)
-const darkHighlightStyle = HighlightStyle.define([
-  { tag: tags.heading1, color: '#93c5fd', fontWeight: '700', fontSize: '1.2em' },
-  { tag: tags.heading2, color: '#6ee7b7', fontWeight: '700' },
-  { tag: tags.heading3, color: '#a5b4fc', fontWeight: '600' },
-  { tag: tags.heading, color: '#c4b5fd', fontWeight: '600' },
-  { tag: tags.strong, color: '#fbbf24', fontWeight: '700' },
-  { tag: tags.emphasis, color: '#f0abfc', fontStyle: 'italic' },
-  { tag: tags.strikethrough, color: '#94a3b8', textDecoration: 'line-through' },
-  { tag: tags.link, color: '#60a5fa', textDecoration: 'underline' },
-  { tag: tags.url, color: '#34d399' },
-  { tag: tags.monospace, color: '#fda4af', fontFamily: 'inherit' },
-  { tag: tags.string, color: '#86efac' },
-  { tag: tags.comment, color: '#64748b', fontStyle: 'italic' },
-  { tag: tags.keyword, color: '#c084fc' },
-  { tag: tags.operator, color: '#67e8f9' },
-  { tag: tags.number, color: '#fb923c' },
-  { tag: tags.punctuation, color: '#94a3b8' },
-  { tag: tags.meta, color: '#94a3b8' },
-  { tag: tags.atom, color: '#60a5fa' },
-  { tag: tags.processingInstruction, color: '#94a3b8' },
-]);
-
-// Syntax highlighting — light mode (contraste WCAG AA)
-const lightHighlightStyle = HighlightStyle.define([
-  { tag: tags.heading1, color: '#1d4ed8', fontWeight: '700', fontSize: '1.2em' },
-  { tag: tags.heading2, color: '#0f766e', fontWeight: '700' },
-  { tag: tags.heading3, color: '#6d28d9', fontWeight: '600' },
-  { tag: tags.heading, color: '#7c3aed', fontWeight: '600' },
-  { tag: tags.strong, color: '#92400e', fontWeight: '700' },
-  { tag: tags.emphasis, color: '#9d174d', fontStyle: 'italic' },
-  { tag: tags.strikethrough, color: '#6b7280', textDecoration: 'line-through' },
-  { tag: tags.link, color: '#1d4ed8', textDecoration: 'underline' },
-  { tag: tags.url, color: '#0f766e' },
-  { tag: tags.monospace, color: '#be185d', fontFamily: 'inherit' },
-  { tag: tags.string, color: '#15803d' },
-  { tag: tags.comment, color: '#9ca3af', fontStyle: 'italic' },
-  { tag: tags.keyword, color: '#7c3aed' },
-  { tag: tags.operator, color: '#0369a1' },
-  { tag: tags.number, color: '#c2410c' },
-  { tag: tags.punctuation, color: '#6b7280' },
-  { tag: tags.meta, color: '#9ca3af' },
-  { tag: tags.atom, color: '#1d4ed8' },
-  { tag: tags.processingInstruction, color: '#9ca3af' },
-]);
-
-export function NoteEditor({ note, onClose }: NoteEditorProps) {
-  const [title, setTitle] = useState(note?.title || '');
-  const [body, setBody] = useState(note?.body || '');
+  const draft = editor.noteId === null ? editor.draft : undefined;
+  const [noteId] = useState(() => initialNote?.id ?? createNote().id);
+  const [title, setTitle] = useState(initialNote?.title ?? draft?.title ?? '');
+  const [body, setBody] = useState(initialNote?.body ?? draft?.body ?? '');
+  const [color, setColor] = useState<NoteColor>(initialNote ? noteColor(initialNote) : (draft?.color ?? 'servilleta'));
+  const [pinned, setPinned] = useState(Boolean(initialNote?.pinned));
+  const [archived, setArchived] = useState(Boolean(initialNote?.archived));
   const [isPreview, setIsPreview] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isPinned, setIsPinned] = useState(note?.pinned || false);
-  const [noteId] = useState(note?.id || crypto.randomUUID());
   const [editorNode, setEditorNode] = useState<HTMLDivElement | null>(null);
-  const editorViewRef = useRef<EditorView | null>(null);
-  const saveTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
-  const titleInputRef = useRef<HTMLInputElement>(null);
-  const hasBeenSavedRef = useRef(false);
 
-  const updateNote = useNotesStore((state) => state.updateNote);
-  const addNote = useNotesStore((state) => state.addNote);
-  const removeNote = useNotesStore((state) => state.removeNote);
-  const settings = useNotesStore((state) => state.settings);
-  const isDarkMode = settings.theme === 'dark';
+  const viewRef = useRef<EditorView | null>(null);
+  const existsRef = useRef(Boolean(initialNote));
+  const createdAtRef = useRef<Date>(initialNote?.createdAt ?? new Date());
+  const savedRef = useRef<Snapshot>(
+    initialNote ?? { title: '', body: '', color: 'servilleta', pinned: false, archived: false },
+  );
+  const titleRef = useRef<HTMLInputElement>(null);
 
-  // Autosave with debounce
-  const saveNote = useCallback(() => {
-    const noteData: Note = {
+  // Datos para el autocompletado, leídos en vivo desde el store
+  const completionData = useMemo(
+    () => ({
+      notes: () => useNotesStore.getState().notes.filter((n) => !n.deletedAt && n.id !== noteId),
+      tags: () => countTags(useNotesStore.getState().notes.filter((n) => !n.deletedAt)).map((x) => x.tag),
+    }),
+    [noteId],
+  );
+
+  const current: Snapshot = useMemo(
+    () => ({ title, body, color, pinned, archived }),
+    [title, body, color, pinned, archived],
+  );
+
+  // Guardado: solo si cambió algo (abrir y cerrar no reordena las notas)
+  const save = useCallback(async () => {
+    if (sameSnapshot(current, savedRef.current)) return;
+    if (!existsRef.current && !current.title.trim() && !current.body.trim()) return;
+    const latest = useNotesStore.getState().notes.find((n) => n.id === noteId);
+    const note: Note = {
+      ...(latest ?? {}),
       id: noteId,
-      title: title.trim() || 'Sin título',
-      body,
-      createdAt: note?.createdAt || new Date(),
+      title: current.title.trim(),
+      body: current.body,
+      color: current.color,
+      pinned: current.pinned,
+      archived: current.archived,
+      createdAt: createdAtRef.current,
       updatedAt: new Date(),
-      pinned: isPinned,
+      deletedAt: latest?.deletedAt ?? null,
     };
-
-    if (note || hasBeenSavedRef.current) {
-      updateNote(noteData);
-    } else {
-      addNote(noteData);
-      hasBeenSavedRef.current = true;
+    savedRef.current = current;
+    if (existsRef.current) await updateNote(note);
+    else {
+      existsRef.current = true;
+      await addNote(note);
     }
-  }, [title, body, noteId, note, isPinned, updateNote, addNote]);
+  }, [current, noteId, updateNote, addNote]);
 
-  // Debounced autosave
+  // Autosave con debounce de 800 ms
   useEffect(() => {
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-    }
+    const timeout = setTimeout(save, 800);
+    return () => clearTimeout(timeout);
+  }, [save]);
 
-    saveTimeoutRef.current = setTimeout(() => {
-      if (title || body) {
-        saveNote();
-      }
-    }, 800);
-
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
-    };
-  }, [title, body, isPinned, saveNote]);
-
-  // Focus title input on mount
+  const saveRef = useRef(save);
   useEffect(() => {
-    if (!note && titleInputRef.current) {
-      titleInputRef.current.focus();
-    }
-  }, [note]);
+    saveRef.current = save;
+  }, [save]);
 
-  // Initialize CodeMirror
+  const handleClose = useCallback(() => {
+    void saveRef.current();
+    closeEditor();
+  }, [closeEditor]);
+
+  // Nota nueva: foco en el título; nota existente: foco en el cuerpo
   useEffect(() => {
-    if (!editorNode || editorViewRef.current || isPreview) return;
+    if (!initialNote && !draft?.title) titleRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    const startState = EditorState.create({
+  // CodeMirror
+  useEffect(() => {
+    if (!editorNode || isPreview) return;
+
+    const state = EditorState.create({
       doc: body,
       extensions: [
-        lineNumbers(),
-        highlightActiveLineGutter(),
+        ...(showLineNumbers ? [lineNumbers(), highlightActiveLineGutter()] : []),
         highlightActiveLine(),
         history(),
         bracketMatching(),
+        EditorView.lineWrapping,
         markdown({ base: markdownLanguage, codeLanguages: languages }),
-        syntaxHighlighting(isDarkMode ? darkHighlightStyle : lightHighlightStyle, { fallback: true }),
-        keymapFacet.of([...defaultKeymap, ...historyKeymap]),
-        // Tab key handler for indentation
-        Prec.highest(EditorView.domEventHandlers({
-          keydown: (event) => {
-            if (event.key === 'Tab') {
-              event.preventDefault();
-              const view = editorViewRef.current;
-              if (view) {
-                view.dispatch(view.state.changeByRange(range => ({
-                  changes: { from: range.from, insert: '  ' },
-                  range: range.extend(range.from + 2, range.from + 2),
-                })));
-              }
-              return true;
-            }
-            return false;
-          },
-        })),
+        tagHighlight,
+        syntaxHighlighting(resolvedTheme === 'dark' ? darkHighlight : lightHighlight, { fallback: true }),
+        autocompletion({
+          override: [wikilinkSource(completionData), tagSource(completionData), slashSource()],
+          icons: false,
+        }),
+        placeholder('Escribí en Markdown… / para comandos, [[ para enlazar, # para etiquetas'),
+        Prec.highest(
+          keymap.of([
+            {
+              key: 'Tab',
+              run: (view) => {
+                if (completionStatus(view.state) === 'active') return acceptCompletion(view);
+                // Solo indenta ítems de lista; en el resto Tab sale del editor (sin trampa de foco)
+                const line = view.state.doc.lineAt(view.state.selection.main.head);
+                return LIST_LINE.test(line.text) ? indentMore(view) : false;
+              },
+              shift: (view) => {
+                const line = view.state.doc.lineAt(view.state.selection.main.head);
+                return LIST_LINE.test(line.text) ? indentLess(view) : false;
+              },
+            },
+            {
+              key: 'Mod-Enter',
+              run: () => {
+                handleClose();
+                return true;
+              },
+            },
+          ]),
+        ),
+        keymap.of([...completionKeymap, ...defaultKeymap, ...historyKeymap]),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            setBody(update.state.doc.toString());
-          }
+          if (update.docChanged) setBody(update.state.doc.toString());
         }),
-        EditorView.theme({
-          '&': {
-            height: '100%',
-            borderRadius: '0.75rem',
-            overflow: 'hidden',
-          },
-          '.cm-scroller': {
-            overflow: 'auto',
-            fontFamily: "'JetBrains Mono', 'Fira Code', 'Monaco', 'Menlo', monospace",
-          },
-          '.cm-content': {
-            padding: '1rem',
-          },
-          '.cm-line': {
-            padding: '0 0.5rem',
-          },
-          '.cm-gutters': {
-            paddingLeft: '0.5rem',
-            paddingRight: '0.5rem',
-          },
-        }),
-        isDarkMode ? darkTheme : lightTheme,
+        baseTheme,
+        EditorView.theme({}, { dark: resolvedTheme === 'dark' }),
       ],
     });
 
-    editorViewRef.current = new EditorView({
-      state: startState,
-      parent: editorNode,
-    });
+    const view = new EditorView({ state, parent: editorNode });
+    viewRef.current = view;
+    if (initialNote || draft?.title) view.focus();
 
     return () => {
-      editorViewRef.current?.destroy();
-      editorViewRef.current = null;
+      view.destroy();
+      viewRef.current = null;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editorNode, isPreview, isDarkMode]); // Re-initialize when node mounts or theme changes
-
-  // Update editor content when switching notes
-  useEffect(() => {
-    if (editorViewRef.current && note) {
-      const currentDoc = editorViewRef.current.state.doc.toString();
-      if (currentDoc !== note.body) {
-        editorViewRef.current.dispatch({
-          changes: {
-            from: 0,
-            to: currentDoc.length,
-            insert: note.body,
-          },
-        });
-      }
-    }
+    // El documento inicial se toma al montar; los cambios posteriores vienen del propio editor.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [note?.id]);
+  }, [editorNode, isPreview, resolvedTheme, showLineNumbers, completionData]);
 
-  const handleClose = () => {
-    if (title || body) {
-      saveNote();
-    }
-    onClose();
-  };
-
-  // Keyboard shortcuts
+  // Atajos globales del editor
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey && e.key === 'Enter') || e.key === 'Escape') {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
         e.preventDefault();
-        handleClose();
-      }
-      if (e.ctrlKey && e.key === 'p') {
-        e.preventDefault();
-        setIsPreview(!isPreview);
+        setIsPreview((v) => !v);
       }
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, body, isPreview]);
+  const liveNotes = useMemo(() => allNotes.filter((n) => !n.deletedAt), [allNotes]);
+  const backlinks = useMemo(() => getBacklinks(liveNotes, { id: noteId, title }), [liveNotes, noteId, title]);
+  const noteTags = useMemo(() => extractTags(body), [body]);
+  const previewHtml = useMemo(() => (isPreview ? renderMarkdown(body, { wikilinkExists }) : ''), [isPreview, body, wikilinkExists]);
 
-  // Handle Tab key in title to focus editor
-  const handleTitleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Tab' && !isPreview) {
-      e.preventDefault();
-      editorViewRef.current?.focus();
-    }
+  const goToNote = (open: () => void) => {
+    void saveRef.current();
+    open();
   };
 
-  // Handle delete note
-  const handleDelete = async () => {
+  const persisted = allNotes.some((n) => n.id === noteId);
+  const latestNote = (): Note | undefined => useNotesStore.getState().notes.find((n) => n.id === noteId);
+
+  const handleArchive = async () => {
+    await saveRef.current();
+    const note = latestNote();
     if (note) {
-      await removeNote(note.id);
-      onClose();
+      closeEditor();
+      await actions.archive(note);
+    } else {
+      setArchived((v) => !v);
     }
   };
 
-  // Handle pin toggle
-  const handlePinToggle = () => {
-    setIsPinned(!isPinned);
+  const handleTrash = async () => {
+    await saveRef.current();
+    const note = latestNote();
+    closeEditor();
+    if (note) await actions.trash(note);
   };
 
-  // Handle undo/redo
-  const handleUndo = () => {
-    if (editorViewRef.current) {
-      undo(editorViewRef.current);
+  const handleDuplicate = async () => {
+    await saveRef.current();
+    const note = latestNote();
+    if (note) {
+      const copy = await actions.duplicate(note);
+      if (copy) useNotesStore.getState().openEditor(copy.id);
     }
   };
 
-  const handleRedo = () => {
-    if (editorViewRef.current) {
-      redo(editorViewRef.current);
-    }
+  const toggleChecklist = () => {
+    const view = viewRef.current;
+    if (!view) return;
+    const { from, to } = view.state.selection.main;
+    const start = view.state.doc.lineAt(from).from;
+    const end = view.state.doc.lineAt(to).to;
+    const text = view.state.sliceDoc(start, end) || '';
+    view.dispatch({ changes: { from: start, to: end, insert: toChecklist(text || ' ') } });
+    view.focus();
   };
 
-  // Format timestamp
-  const formatTimestamp = (date: Date) => {
-    const d = new Date(date);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    return `${day}/${month}/${year} ${hours}:${minutes}`;
-  };
+  const updatedLabel = initialNote
+    ? new Date(initialNote.updatedAt).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : null;
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) handleClose(); }}>
+    <Dialog open onOpenChange={(open) => !open && handleClose()}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-4xl! h-[85vh] flex flex-col p-0 gap-0 rounded-2xl overflow-hidden"
+        aria-describedby={undefined}
+        onEscapeKeyDown={(e) => {
+          const view = viewRef.current;
+          if (view && completionStatus(view.state) !== null) {
+            e.preventDefault();
+            closeCompletion(view);
+          }
+        }}
+        className={cn(
+          'flex flex-col gap-0 p-0 overflow-hidden border-border',
+          'max-w-none w-full h-dvh rounded-none top-0 left-0 translate-x-0 translate-y-0',
+          'sm:max-w-3xl! sm:h-auto sm:min-h-[min(50dvh,440px)] sm:max-h-[min(88dvh,860px)] sm:rounded-2xl sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2',
+        )}
+        style={{ backgroundColor: `var(--note-${color})` }}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-border bg-muted/50">
+        <DialogTitle className="sr-only">{title || 'Nota sin título'}</DialogTitle>
+        <DialogDescription className="sr-only">Editor de nota en Markdown</DialogDescription>
+
+        {/* Título */}
+        <div className="flex items-center gap-1 px-3 pt-3 sm:px-6 sm:pt-5">
+          <Button variant="ghost" size="icon" className="sm:hidden -ml-1" onClick={handleClose} aria-label="Volver">
+            <ArrowLeft className="size-5" />
+          </Button>
           <input
-            ref={titleInputRef}
+            ref={titleRef}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={handleTitleKeyDown}
-            placeholder="Título de la nota..."
-            className="flex-1 text-xl font-semibold bg-transparent border-none outline-none text-foreground placeholder-muted-foreground"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && !isPreview)) {
+                e.preventDefault();
+                viewRef.current?.focus();
+              }
+            }}
+            placeholder="Título"
+            aria-label="Título de la nota"
+            className="flex-1 min-w-0 bg-transparent border-none outline-none font-serif text-2xl font-semibold tracking-[-0.02em] text-foreground placeholder:text-muted-foreground"
           />
-          <div className="flex items-center gap-1 ml-4">
-            {/* Undo/Redo buttons */}
-            {!isPreview && (
-              <>
-                <Button variant="ghost" size="icon" onClick={handleUndo} title="Deshacer (Ctrl+Z)">
-                  <Undo2 className="w-5 h-5" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={handleRedo} title="Rehacer (Ctrl+Y)">
-                  <Redo2 className="w-5 h-5" />
-                </Button>
-                <Separator orientation="vertical" className="h-6 mx-1" />
-              </>
-            )}
-
-            {/* Preview toggle button */}
-            <Toggle
-              pressed={isPreview}
-              onPressedChange={setIsPreview}
-              title={`${isPreview ? 'Editar' : 'Vista previa'} (Ctrl+P)`}
-            >
-              {isPreview ? <Pencil className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-            </Toggle>
-
-            {/* Delete button */}
-            {note && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowDeleteConfirm(true)}
-                className="hover:bg-destructive/10 hover:text-destructive"
-                title="Eliminar nota"
-              >
-                <Trash2 className="w-5 h-5" />
-              </Button>
-            )}
-
-            {/* Pin button */}
-            <Toggle
-              pressed={isPinned}
-              onPressedChange={handlePinToggle}
-              title={isPinned ? 'Desfijar nota' : 'Fijar nota'}
-            >
-              <Pin className="w-5 h-5" fill={isPinned ? 'currentColor' : 'none'} />
-            </Toggle>
-
-            {/* Close button */}
-            <Button variant="ghost" size="icon" onClick={handleClose} title="Cerrar (Esc)">
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+          <Toggle
+            pressed={pinned}
+            onPressedChange={setPinned}
+            aria-label={pinned ? 'Desfijar nota' : 'Fijar nota'}
+            title={pinned ? 'Desfijar' : 'Fijar'}
+            className="shrink-0 data-[state=on]:bg-transparent data-[state=on]:text-brand hover:data-[state=on]:bg-foreground/5"
+          >
+            <Pin className="size-5" fill={pinned ? 'currentColor' : 'none'} />
+          </Toggle>
         </div>
 
-        {/* Editor / Preview */}
-        <div className="flex-1 overflow-hidden p-4 bg-muted">
+        {/* Cuerpo */}
+        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-3 py-2 sm:px-6">
           {isPreview ? (
             <div
-              className="h-full overflow-auto custom-scrollbar prose prose-slate dark:prose-invert max-w-none p-6 bg-card rounded-xl border border-border"
+              className="h-full overflow-auto custom-scrollbar prose prose-sm sm:prose-base max-w-none pb-8"
+              onClick={(e) =>
+                handleMarkdownClick(e, {
+                  onToggleTask: (line) => setBody((b) => toggleTaskAtLine(b, line)),
+                  onTag: (tag) => {
+                    handleClose();
+                    setActiveTag(tag);
+                  },
+                  onWikilink: (target) => goToNote(() => openWikilink(target)),
+                })
+              }
               dangerouslySetInnerHTML={{
-                __html: body ? renderMarkdown(body) : '<p class="text-muted-foreground italic">Sin contenido...</p>',
+                __html: body.trim() ? previewHtml : '<p class="text-muted-foreground">Sin contenido todavía.</p>',
               }}
             />
           ) : (
-            <div
-              ref={setEditorNode}
-              className="h-full rounded-xl overflow-hidden border border-border shadow-sm"
-            />
+            <div ref={setEditorNode} className="h-full" />
           )}
         </div>
 
-        {/* Footer with timestamp */}
-        {note && (
-          <div className="px-4 py-2 border-t border-border text-xs text-muted-foreground bg-muted/50">
-            Última edición: {formatTimestamp(note.updatedAt)}
+        {/* Etiquetas y backlinks */}
+        {((isPreview && noteTags.length > 0) || backlinks.length > 0) && (
+          <div className="flex flex-wrap items-center gap-1.5 px-3 sm:px-6 pb-2 text-xs text-muted-foreground">
+            {isPreview && noteTags.map((tag) => (
+              <span key={tag} className="rounded-full bg-foreground/[0.06] px-2 py-0.5 font-medium text-foreground/80">
+                #{tag}
+              </span>
+            ))}
+            {backlinks.length > 0 && (
+              <span className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
+                <Link2 className="size-3.5" aria-hidden />
+                <span>Enlazada desde</span>
+                {backlinks.slice(0, 5).map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    className="font-medium text-brand underline underline-offset-2 hover:no-underline"
+                    onClick={() => goToNote(() => useNotesStore.getState().openEditor(n.id))}
+                  >
+                    {n.title || 'Sin título'}
+                  </button>
+                ))}
+                {backlinks.length > 5 && <span>+{backlinks.length - 5}</span>}
+              </span>
+            )}
           </div>
         )}
-      </DialogContent>
 
-      {/* Delete Confirmation */}
-      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar nota?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción no se puede deshacer. La nota será eliminada permanentemente.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              className="bg-destructive text-white hover:bg-destructive/90"
-            >
-              Eliminar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        {/* Barra inferior estilo Keep */}
+        <div className="flex items-center gap-0.5 border-t border-foreground/10 px-2 py-2 sm:px-4">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Cambiar color" title="Color">
+                <Palette className="size-[18px]" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-3" align="start" side="top">
+              <ColorPicker value={color} onChange={setColor} />
+            </PopoverContent>
+          </Popover>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleChecklist}
+            disabled={isPreview}
+            aria-label="Convertir en checklist"
+            title="Checklist"
+          >
+            <ListChecks className="size-[18px]" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleArchive}
+            aria-label={archived ? 'Desarchivar' : 'Archivar'}
+            title={archived ? 'Desarchivar' : 'Archivar'}
+          >
+            {archived ? <ArchiveRestore className="size-[18px]" /> : <Archive className="size-[18px]" />}
+          </Button>
+          <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Más acciones" title="Más">
+                  <MoreVertical className="size-[18px]" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" side="top">
+                <DropdownMenuItem disabled={isPreview} onSelect={() => viewRef.current && undo(viewRef.current)}>
+                  <Undo2 /> Deshacer
+                  <DropdownMenuShortcut>Ctrl+Z</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled={isPreview} onSelect={() => viewRef.current && redo(viewRef.current)}>
+                  <Redo2 /> Rehacer
+                  <DropdownMenuShortcut>Ctrl+Y</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                {persisted && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={handleDuplicate}>
+                      <CopyPlus /> Duplicar
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onSelect={handleTrash}>
+                      <Trash2 /> Mandar a la papelera
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+          <span className="ml-auto hidden sm:inline text-xs text-muted-foreground tabular-nums pr-2">
+            {updatedLabel ? `Guardada ${updatedLabel}` : persisted ? 'Guardada' : 'Nota nueva'}
+          </span>
+          <Toggle
+            pressed={isPreview}
+            onPressedChange={setIsPreview}
+            aria-label={isPreview ? 'Editar' : 'Vista previa'}
+            title={`${isPreview ? 'Editar' : 'Vista previa'} (Ctrl+P)`}
+            className="ml-auto sm:ml-0"
+          >
+            {isPreview ? <Pencil className="size-[18px]" /> : <Eye className="size-[18px]" />}
+          </Toggle>
+          <Button variant="ghost" onClick={handleClose} className="font-semibold">
+            Cerrar
+          </Button>
+        </div>
+      </DialogContent>
     </Dialog>
   );
 }

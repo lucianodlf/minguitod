@@ -45,6 +45,7 @@ describe('AppSettings interface', () => {
       maxNoteHeight: 300,
       theme: 'light',
       viewMode: 'grid',
+      lineNumbers: false,
     };
     expect(settings.maxNoteHeight).toBe(300);
     expect(settings.theme).toBe('light');
@@ -56,6 +57,7 @@ describe('AppSettings interface', () => {
       maxNoteHeight: 400,
       theme: 'dark',
       viewMode: 'list',
+      lineNumbers: true,
     };
     expect(settings.theme).toBe('dark');
     expect(settings.viewMode).toBe('list');
@@ -64,7 +66,8 @@ describe('AppSettings interface', () => {
 
 describe('DEFAULT_SETTINGS', () => {
   it('has correct default values', () => {
-    expect(DEFAULT_SETTINGS.maxNoteHeight).toBe(300);
+    expect(DEFAULT_SETTINGS.maxNoteHeight).toBe(320);
+    expect(DEFAULT_SETTINGS.lineNumbers).toBe(false);
     expect(DEFAULT_SETTINGS.theme).toBe('system');
     expect(DEFAULT_SETTINGS.viewMode).toBe('grid');
   });
