@@ -19,7 +19,7 @@ closed:
 # [006] Sitio estático en AWS con CDK y subdominio Cloudflare
 
 ## Contexto
-Decisión de [002]: la app compila estática (`output: "export"`, probado) y se sirve desde S3 privado + CloudFront, con infraestructura en AWS CDK v2 (TypeScript). El DNS de `lucianodlf.com.ar` está en Cloudflare: el certificado ACM (en `us-east-1`) se valida con un CNAME DNS-only (Cloudflare no permite proxyar destinos `acm-validations.aws`) y `minguitod.demo.lucianodlf.com.ar` apunta por CNAME a la distribución. La cuenta AWS está en Free plan: se cierra a los 6 meses y no permite el plan flat-rate de CloudFront.
+Decisión de [002]: la app compila estática (`output: "export"`, probado) y se sirve desde S3 privado + CloudFront, con infraestructura en AWS CDK v2 (TypeScript). El DNS de `lucianodlf.com.ar` está en Cloudflare: el certificado ACM (en `us-east-1`) se valida con un CNAME DNS-only (Cloudflare no permite proxyar destinos `acm-validations.aws`) y `minguitod-demo.lucianodlf.com.ar` apunta por CNAME a la distribución. La cuenta AWS está en Free plan: se cierra a los 6 meses y no permite el plan flat-rate de CloudFront.
 
 ## Alcance
 1. `next.config.ts` con `output: "export"` y `trailingSlash: true`.
@@ -33,7 +33,7 @@ Decisión de [002]: la app compila estática (`output: "export"`, probado) y se 
 - [ ] C1 `cdk synth` y `cdk deploy` sin errores; bucket sin acceso público.
 - [ ] C2 Budget activo con alerta enviada a tu email.
 - [ ] C3 Decisión registrada sobre pasar la cuenta a Paid plan (y, si se pasa, suscribir la distribución al flat-rate Free).
-- [ ] C4 Verificación de punta a punta: `https://minguitod.demo.lucianodlf.com.ar` con HTTPS válido sirve la app; crear, editar y buscar notas funciona; recargar en `/settings/` no da 404.
+- [ ] C4 Verificación de punta a punta: `https://minguitod-demo.lucianodlf.com.ar` con HTTPS válido sirve la app; crear, editar y buscar notas funciona; recargar en `/settings/` no da 404.
 
 ## Fuera de alcance
 - Deploy automático (va en [007]).

@@ -1,6 +1,6 @@
 # Deploy en AWS (S3 + CloudFront) con dominio en Cloudflare
 
-Guía paso a paso para publicar MinguitoD en `https://minguitod.demo.lucianodlf.com.ar`. Todo lo que toca la cuenta de AWS, Cloudflare o la configuración de GitHub lo ejecutás vos; el repo trae el código de infraestructura (`infra/`), los scripts y los workflows listos.
+Guía paso a paso para publicar MinguitoD en `https://minguitod-demo.lucianodlf.com.ar`. Todo lo que toca la cuenta de AWS, Cloudflare o la configuración de GitHub lo ejecutás vos; el repo trae el código de infraestructura (`infra/`), los scripts y los workflows listos.
 
 Decisiones y fundamentos: `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` y planes de `006` y `007`.
 
@@ -82,7 +82,7 @@ Te imprime el CNAME de validación. En Cloudflare → DNS → Records → Add re
 
 | Tipo | Nombre | Destino | Proxy |
 |---|---|---|---|
-| CNAME | `_xxxx.minguitod.demo` (lo que imprima el script) | `_yyyy.acm-validations.aws` | **DNS only** (nube gris) |
+| CNAME | `_xxxx.minguitod-demo` (lo que imprima el script) | `_yyyy.acm-validations.aws` | **DNS only** (nube gris) |
 
 Cloudflare no permite proxyar destinos `acm-validations.aws`. En unos minutos ACM valida y el deploy termina con los outputs (`BucketName`, `DistributionId`, `DistributionDomainName`, `DeployRoleArn`), guardados en `infra/cdk-outputs.json` (no se versiona).
 
@@ -94,7 +94,7 @@ En Cloudflare, otro registro:
 
 | Tipo | Nombre | Destino | Proxy |
 |---|---|---|---|
-| CNAME | `minguitod.demo` | `dxxxx.cloudfront.net` (output `DistributionDomainName`) | **DNS only** |
+| CNAME | `minguitod-demo` | `dxxxx.cloudfront.net` (output `DistributionDomainName`) | **DNS only** |
 
 DNS-only para no encadenar dos CDN (Cloudflare delante de CloudFront complica el TLS y la caché).
 
@@ -107,7 +107,7 @@ Primer deploy del sitio (build + `s3 sync` + invalidación):
 Verificación (no necesita credenciales):
 
 ```bash
-./infra/scripts/05-verify.sh https://minguitod.demo.lucianodlf.com.ar
+./infra/scripts/05-verify.sh https://minguitod-demo.lucianodlf.com.ar
 ```
 
 Después probá a mano: crear, editar y buscar con `Ctrl+K`; cambiar el tema; recargar en `/settings/` sin 404; instalar como app (PWA) y abrirla sin conexión.

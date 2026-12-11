@@ -7,7 +7,7 @@ updated: 2026-10-28
 # Plan [006] Sitio estático en AWS con CDK y subdominio Cloudflare
 
 ## Objetivo
-Dejar `https://minguitod.demo.lucianodlf.com.ar` sirviendo el export estático desde S3 + CloudFront, con la infra en CDK, el Budget activo, el rol OIDC listo para [007] y la decisión sobre Paid plan registrada.
+Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático desde S3 + CloudFront, con la infra en CDK, el Budget activo, el rol OIDC listo para [007] y la decisión sobre Paid plan registrada.
 
 ## Reglas
 - Siempre: un solo stack CDK en `us-east-1` (ACM para CloudFront exige esa región; Budget e IAM son globales).
@@ -39,7 +39,7 @@ Dejar `https://minguitod.demo.lucianodlf.com.ar` sirviendo el export estático d
 ### F2: Proyecto CDK
 - [ ] P2.1 `infra/` -- `npx aws-cdk@latest init app --language typescript`, pasar a pnpm (borrar `package-lock.json`, `pnpm install`), fijar `aws-cdk-lib` en la última 2.x -- se reusa el scaffold oficial (jest + ts-jest ya incluidos)
 - [ ] P2.2 `tsconfig.json`, `eslint.config.mjs`, `jest.config.js`, `.gitignore` -- excluir `infra/` -- si no, `pnpm typecheck` y `pnpm test` de la raíz toman los `.ts` de CDK sin sus dependencias
-- [ ] P2.3 `infra/cdk.json` -- context `domainName: minguitod.demo.lucianodlf.com.ar`, `githubRepo` (el que deje [004]; hoy `lucianodlf/notesmd`), `budgetEmail`
+- [ ] P2.3 `infra/cdk.json` -- context `domainName: minguitod-demo.lucianodlf.com.ar`, `githubRepo` (el que deje [004]; hoy `lucianodlf/notesmd`), `budgetEmail`
 - [ ] P2.4 `infra/lib/site-stack.ts` -- `s3.Bucket` con `BlockPublicAccess.BLOCK_ALL`, `enforceSSL`, `RemovalPolicy.DESTROY` + `autoDeleteObjects: false` -- demo descartable, pero sin custom resource que borre objetos
 - [ ] P2.5 `infra/lib/site-stack.ts` -- `cloudfront.Function` (`JS_2_0`, `VIEWER_REQUEST`): URI que termina en `/` -> agregar `index.html`; URI sin extensión -> agregar `/index.html` -- recargar `/settings` o `/settings/` no da 404
 - [ ] P2.6 `infra/lib/site-stack.ts` -- `Distribution` con `S3BucketOrigin.withOriginAccessControl(bucket)`, `defaultRootObject: 'index.html'`, `ResponseHeadersPolicy.SECURITY_HEADERS`, `errorResponses` 403/404 -> `/404.html` con código 404, `domainNames` + `certificate`
@@ -53,7 +53,7 @@ Dejar `https://minguitod.demo.lucianodlf.com.ar` sirviendo el export estático d
 - [ ] P3.1 Consola de Billing -- verificar si la cuenta está en Free plan o Paid plan y anotar el resultado en la Verificación del ítem -- condiciona C3
 - [ ] P3.2 `infra/` -- `pnpm cdk bootstrap aws://<cuenta>/us-east-1` (una vez por cuenta y región)
 - [ ] P3.3 `infra/` -- `pnpm cdk deploy`; mientras espera el certificado, `aws acm describe-certificate --region us-east-1` da el CNAME de validación -> crearlo en Cloudflare (MCP de [005] o a mano), DNS-only
-- [ ] P3.4 Cloudflare -- CNAME `minguitod.demo` -> dominio `*.cloudfront.net` del output, DNS-only
+- [ ] P3.4 Cloudflare -- CNAME `minguitod-demo` -> dominio `*.cloudfront.net` del output, DNS-only
 - [ ] P3.5 raíz -- `pnpm build`, `aws s3 sync out/ s3://<bucket> --delete`, `aws cloudfront create-invalidation --distribution-id <id> --paths "/*"`
 - [ ] P3.6 `README.md` -- sección "Deploy" con bootstrap, deploy de la infra, sync e invalidación; link de la demo a la URL nueva -- alcance 6
 
@@ -68,7 +68,7 @@ Dejar `https://minguitod.demo.lucianodlf.com.ar` sirviendo el export estático d
 - [ ] V4 `aws s3api get-public-access-block --bucket <bucket>` -- esperado: los cuatro flags en `true`; `curl -I https://<bucket>.s3.amazonaws.com/index.html` -> 403 (cubre C1)
 - [ ] V5 `aws budgets describe-budgets --account-id <cuenta>` y `describe-notifications-for-budget` -- esperado: presupuesto de 1 USD con suscriptor email (cubre C2). Pendiente manual (usuario): confirmar en la consola que el Budget está activo y que el email es el correcto
 - [ ] V6 Chequeo: `decisions.md` tiene la línea de Paid plan con fecha y, si aplica, la distribución figura en el plan flat-rate (cubre C3)
-- [ ] V7 `curl -sI https://minguitod.demo.lucianodlf.com.ar/` y `.../settings` -- esperado: 200, certificado válido, headers `strict-transport-security` y `x-content-type-options` (cubre C4)
+- [ ] V7 `curl -sI https://minguitod-demo.lucianodlf.com.ar/` y `.../settings` -- esperado: 200, certificado válido, headers `strict-transport-security` y `x-content-type-options` (cubre C4)
 - [ ] V8 Pendiente manual (usuario), en el navegador sobre la URL final: crear, editar y buscar con Ctrl+K una nota; cambiar el tema; recargar en `/settings/` sin 404 (cubre C4)
 
 ## Referencias

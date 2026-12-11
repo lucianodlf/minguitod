@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chequeos HTTP públicos (no requiere credenciales).
 set -euo pipefail
-BASE="${1:-https://minguitod.demo.lucianodlf.com.ar}"
+BASE="${1:-https://minguitod-demo.lucianodlf.com.ar}"
 fail=0
 check() {
   local path="$1" expect="$2"

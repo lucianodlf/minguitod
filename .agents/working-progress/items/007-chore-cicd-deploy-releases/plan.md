@@ -55,7 +55,7 @@ CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + Cl
 - [ ] V4 PR a `main` con estos cambios -- esperado: job CI verde en `gh pr checks` (cubre C1)
 - [ ] V5 Tras mergear un `feat`: release-please abre el PR de release; al mergearlo, `gh release view vX.Y.Z` existe, `CHANGELOG.md` tiene la entrada y `git cat-file -t vX.Y.Z` informa el tipo de tag (cubre C2; ver Q1)
 - [ ] V6 `grep -rniE 'aws_(access|secret)|AKIA' .github/ release-please-config.json` y `gh secret list` -- esperado: sin credenciales de AWS; `gh variable list -e production` muestra solo ARN y datos no secretos (cubre C3)
-- [ ] V7 El job deploy del mismo run termina verde y `curl -s https://minguitod.demo.lucianodlf.com.ar/version.json` devuelve el tag nuevo en minutos (cubre C4)
+- [ ] V7 El job deploy del mismo run termina verde y `curl -s https://minguitod-demo.lucianodlf.com.ar/version.json` devuelve el tag nuevo en minutos (cubre C4)
 - [ ] V8 `gh workflow run deploy.yml` -- esperado: redeploy manual verde
 
 ## Preguntas abiertas

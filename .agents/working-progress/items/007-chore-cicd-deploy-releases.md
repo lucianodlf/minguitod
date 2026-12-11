@@ -31,7 +31,7 @@ Con la infra de [006] creada, el deploy pasa a GitHub Actions sin access keys (O
 - [ ] C1 PR a `main` corre CI verde.
 - [ ] C2 Merge del PR de release crea tag `vX.Y.Z` anotado, GitHub Release y entrada en `CHANGELOG.md`.
 - [ ] C3 Sin secretos de AWS en el repo ni en GitHub (solo el ARN del rol como variable).
-- [ ] C4 Verificación de punta a punta: un cambio `feat` mergeado genera release y en minutos `https://minguitod.demo.lucianodlf.com.ar` muestra la versión nueva.
+- [ ] C4 Verificación de punta a punta: un cambio `feat` mergeado genera release y en minutos `https://minguitod-demo.lucianodlf.com.ar` muestra la versión nueva.
 
 ## Fuera de alcance
 - Imagen Docker (va en [008]).

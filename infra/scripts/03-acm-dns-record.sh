@@ -2,7 +2,7 @@
 # Imprime el CNAME de validación del certificado ACM para crearlo en Cloudflare (DNS-only, nube gris).
 source "$(dirname "$0")/_common.sh"
 require_profile
-DOMAIN="${DOMAIN_NAME:-minguitod.demo.lucianodlf.com.ar}"
+DOMAIN="${DOMAIN_NAME:-minguitod-demo.lucianodlf.com.ar}"
 
 info "Buscando el certificado de $DOMAIN en $REGION"
 for _ in $(seq 1 30); do

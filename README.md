@@ -10,7 +10,7 @@ Notas rápidas en Markdown con la agilidad de Google Keep: capturar, fijar, colo
 
 El nombre y la identidad homenajean a **Minguito Tinguitella**, el personaje de Juan Carlos Altavista que llevaba papelitos anotados en los bolsillos: cada nota es un papelito. Sistema de diseño en [`DESIGN.md`](./DESIGN.md).
 
-Deploy en AWS (S3 + CloudFront, `minguitod.demo.lucianodlf.com.ar`): infraestructura y scripts listos en [`infra/`](./infra) y [`docs/deploy-aws.md`](./docs/deploy-aws.md), pendiente de ejecutar.
+Deploy en AWS (S3 + CloudFront, `minguitod-demo.lucianodlf.com.ar`): infraestructura y scripts listos en [`infra/`](./infra) y [`docs/deploy-aws.md`](./docs/deploy-aws.md), pendiente de ejecutar.
 
 ---
 

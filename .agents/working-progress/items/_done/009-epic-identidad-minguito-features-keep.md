@@ -2,7 +2,7 @@
 id: "009"
 title: Identidad Minguito, design system y features estilo Keep
 type: epic
-status: verify          # backlog | todo | doing | verify | done | blocked | dropped
+status: done            # backlog | todo | doing | verify | done | blocked | dropped
 priority: alta
 size: L
 parent:
@@ -12,8 +12,8 @@ ref: ["001", "003", "006", "007"]
 sessions: 1
 futures:
 created: 2026-11-04
-updated: 2026-11-04
-closed:
+updated: 2026-11-16
+closed: 2026-11-16
 ---
 
 # [009] Identidad Minguito, design system y features estilo Keep
@@ -73,7 +73,17 @@ Analizar el proyecto completo (items pendientes, inbox, ideas de roadmap), propo
 - [ ] C6 Revisión visual del usuario (manual).
 
 ## Plan
-`.agents/working-progress/items/009-epic-identidad-minguito-features-keep/plan.md`
+`.agents/working-progress/items/_done/009-epic-identidad-minguito-features-keep/plan.md`
 
 ## Verificación
-Ver `## Registro` en el plan.
+Veredicto: partial
+- Evidencia: V1-V5 en `.agents/working-progress/items/_done/009-epic-identidad-minguito-features-keep/plan.md` (lint, typecheck, 88 tests, build, synth de infra, Playwright sobre `out/`, detector de impeccable, acciones por SHA).
+- Señales de desvío: ninguna.
+- Pendiente manual (usuario): C6/V7 revisión visual (claro, oscuro, mobile); V6 `actionlint` no ejecutado (descarga bloqueada), workflows revisados a mano.
+
+## Cierre
+Se entregó la identidad Minguito (isotipo, `DESIGN.md`/`PRODUCT.md`, tokens y tipografías), el modelo y las features estilo Keep (colores, tags, archivo, papelera, checklists, wikilinks/backlinks, autocompletado, export/import, PWA), la parte de código de [006] y [007], y dos rondas del ciclo impeccable.
+Commits: `7885707`, `86dc47d`, `71a01d7`, `7a0ea5f`, `4e52a72` (sin trailer `Item: 009`).
+Knowledge: nada (decisiones del 2026-11-05 ya en `.agents/working-progress/knowledge/decisions.md`).
+Futures: no aplica (epic).
+Pendiente al cerrar: C6/V7 revisión visual del usuario sin hacer; V6 `actionlint` no ejecutado; Verificación quedó en `partial`.
