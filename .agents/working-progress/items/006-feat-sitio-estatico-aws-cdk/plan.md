@@ -58,7 +58,10 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - [ ] P3.6 `README.md` -- sección "Deploy" con bootstrap, deploy de la infra, sync e invalidación; link de la demo a la URL nueva -- alcance 6
 
 ### F4: Decisión de cuenta (C3)
-- [ ] P4.1 `.agents/working-progress/knowledge/decisions.md` -- registrar Paid plan sí o no con fecha, según P3.1 y lo que decida el usuario al cierre
+- [x] P4.1 `.agents/working-progress/knowledge/decisions.md` -- registrar Paid plan sí o no con fecha, según P3.1 y lo que decida el usuario al cierre
+>cm Ya esta en Paid plan
+> resp: Anotado para P4.1 una vez confirmado que es la cuenta clásica `088912425790` (`lucianodlf-main`), no la de la experiencia nueva.
+> resp: Confirmado (2026-12-11): `088912425790` es la management account de `o-lcmpsn9fci` y la única cuenta de la organización. Registrado en `decisions.md`.
 - [ ] P4.2 Solo si queda en Paid plan: suscribir la distribución al plan flat-rate Free desde la consola de CloudFront y anotarlo
 
 ## Verificación
@@ -71,7 +74,16 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - [ ] V7 `curl -sI https://minguitod-demo.lucianodlf.com.ar/` y `.../settings` -- esperado: 200, certificado válido, headers `strict-transport-security` y `x-content-type-options` (cubre C4)
 - [ ] V8 Pendiente manual (usuario), en el navegador sobre la URL final: crear, editar y buscar con Ctrl+K una nota; cambiar el tema; recargar en `/settings/` sin 404 (cubre C4)
 
+## Desvíos
+- 2026-12-11: `docs/deploy-aws.md` paso 0 pasa a Paid plan con prioridad Always Free; paso 1 fija Identity Center Single-Region con AWS owned key; paso 5 agrega borrar el registro A provisorio antes del CNAME.
+- 2026-12-13: paso 1 de `docs/deploy-aws.md` agrega qué credenciales usar en el login del portal y la verificación con `aws sts get-caller-identity`; la explicación de `aws configure sso`, del perfil y de las opciones de skills y MCP quedó en `docs/aws-cuenta-e-identidad.md` sección 4. Identity Center y el perfil `minguitod` ya funcionan (paso 1 hecho); se instalaron 28 skills y el MCP `aws-mcp` ofrecidos por la CLI (decisiones en `.agents/working-progress/knowledge/decisions.md`). Pendiente del usuario: el MCP del proyecto apunta al perfil root `lucianodlf`.
+
 ## Referencias
 - [002] `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` (secciones Frameworks e IaC, Aclaraciones del usuario)
 - [005] perfil de AWS CLI y MCP de Cloudflare; [007] consume los outputs y el rol
 - CDK API: `aws_cloudfront.Function`, `aws_iam.OidcProviderNative`, `aws_iam.OpenIdConnectPrincipal` (Context7 `/websites/aws_amazon_cdk_api_v2`, consultado 2026-10-28)
+- Identity Center: https://docs.aws.amazon.com/singlesignon/latest/userguide/organization-instances-identity-center.md, https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-prerequisites.md, https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.md, https://docs.aws.amazon.com/singlesignon/latest/userguide/multi-region-iam-identity-center.md (consultado 2026-12-11)
+- Tipos de KMS key y costos: https://docs.aws.amazon.com/kms/latest/developerguide/concepts.md (2026-12-11)
+- Cerrar la experiencia nueva y Builder ID: https://docs.aws.amazon.com/accounts/latest/reference/close-account-new-experience.html (2026-12-11)
+- Sesiones múltiples en la consola: https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/multisession.html (2026-12-11)
+- Guía de aprendizaje con todas las fuentes: `docs/aws-cuenta-e-identidad.md`. Adicionales: https://docs.aws.amazon.com/singlesignon/latest/userguide/howtopermrelaystate.md, https://docs.aws.amazon.com/singlesignon/latest/userguide/howtosessionduration.md, https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html, https://docs.aws.amazon.com/accounts/latest/reference/close-project.html, https://docs.aws.amazon.com/accounts/latest/reference/manage-payment-method.html, https://docs.aws.amazon.com/accounts/latest/reference/use-aws-settings.html (2026-12-11)
