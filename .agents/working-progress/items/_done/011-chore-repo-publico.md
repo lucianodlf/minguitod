@@ -2,7 +2,7 @@
 id: "011"
 title: Preparar y publicar el repo en GitHub sin datos sensibles
 type: chore
-status: verify          # backlog | todo | doing | verify | done | blocked | dropped
+status: done            # backlog | todo | doing | verify | done | blocked | dropped
 priority: alta          # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: M                 # S = 1 sesión | M = 2-3 | L = épica
 parent:
@@ -13,7 +13,7 @@ sessions: 1             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-12-14
 updated: 2026-12-14
-closed:
+closed: 2026-12-14
 ---
 
 # [011] Preparar y publicar el repo en GitHub sin datos sensibles
@@ -75,4 +75,17 @@ Veredicto: partial (C1 y C5 quedan sin efecto por decisión del usuario)
 - Pendiente manual (usuario): en otro clon, crear `.env.anonymize` y correr los tres `git config` del encabezado de `scripts/anon-filter.sh`.
 
 ## Cierre
-<!-- La completa /wp-done: 2-3 líneas, commits, knowledge actualizado, futures. -->
+Se publicó el repo con los IDs de AWS anonimizados por filtro git `clean`/`smudge` (`scripts/anon-filter.sh`, `.gitattributes`, `.env.anonymize` ignorado), gitleaks en CI con `.gitleaks.toml` y `CHANGELOG.md` sin duplicado. No se reescribió el historial: los commits anteriores al 2026-12-14 conservan los IDs (decisión del usuario).
+
+Commits: `94a60ff chore: anonimizar IDs de AWS al commitear y escanear secretos en CI`, `608cde7 chore(wp): registrar sesión de [011], repo público con IDs anonimizados`.
+Knowledge: nada (la decisión ya está en `.agents/working-progress/knowledge/decisions.md`).
+Futures: no aplica (`chore`).
+
+Pendiente al cerrar:
+- C1 y C5 sin efecto por decisión del usuario (sin repo nuevo ni reescritura del historial); el Alcance 3, 4 y 6 no se actualizó al desvío.
+- C2: "no leaks found" solo sobre los commits nuevos; el historial completo da 8 hallazgos viejos y el job de CI no tiene evidencia de haber pasado.
+- C3: sin evidencia de que el repo sea `PUBLIC`.
+- C4 cumplido (`## Historial previo a v0.2.0`) pero sin marcar.
+- Verificación `partial`.
+- Pendiente manual del usuario: en otro clon, crear `.env.anonymize` y correr los tres `git config` de `scripts/anon-filter.sh`.
+- Alcance 6 (`~/Projects/portfolio/proyectos/minguitod/proyecto.md`): sin evidencia.
