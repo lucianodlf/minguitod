@@ -10,7 +10,7 @@ Notas rápidas en Markdown con la agilidad de Google Keep: capturar, fijar, colo
 
 El nombre y la identidad homenajean a **Minguito Tinguitella**, el personaje de Juan Carlos Altavista que llevaba papelitos anotados en los bolsillos: cada nota es un papelito. Sistema de diseño en [`DESIGN.md`](./DESIGN.md).
 
-Deploy en AWS (S3 + CloudFront, `minguitod-demo.lucianodlf.com.ar`): infraestructura y scripts listos en [`infra/`](./infra) y [`docs/deploy-aws.md`](./docs/deploy-aws.md), pendiente de ejecutar.
+Demo en <https://minguitod-demo.lucianodlf.com.ar>, servida desde AWS (S3 + CloudFront) con la infraestructura de [`infra/`](./infra) y la guía de [`docs/deploy-aws.md`](./docs/deploy-aws.md).
 
 ---
 
@@ -41,6 +41,12 @@ Deploy en AWS (S3 + CloudFront, `minguitod-demo.lucianodlf.com.ar`): infraestruc
 | UI | Tailwind CSS 4 + shadcn/ui (Radix) + sonner; fuentes Fraunces, Figtree y JetBrains Mono (Fontsource) |
 | Tests | Jest 29 + Testing Library |
 | Infra | AWS CDK v2 (S3, CloudFront, ACM, Budgets, IAM OIDC) |
+
+## Arquitectura
+
+![Arquitectura de MinguitoD: GitHub Actions despliega por OIDC a S3 + CloudFront; la app corre en el navegador con IndexedDB](docs/arquitectura/arquitectura.png)
+
+Fuente editable: [`docs/arquitectura/index.html`](./docs/arquitectura/index.html).
 
 ## Inicio rápido
 
