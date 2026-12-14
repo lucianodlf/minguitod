@@ -99,7 +99,7 @@ Para cualquier duda de API, configuración o versión de las librerías del stac
 - **XSS:** `html: false` en markdown-it es suficiente en esta etapa. Si se necesita `html: true`, implementar DOMPurify.
 - **Tests:** `jest.config.js` usa `next/jest` + `moduleNameMapper` para `@/` (necesario para `jest.mock('@/lib/db')`). Tests en `__tests__/lib/` y `__tests__/components/`. `jest.setup.ts` agrega `crypto.randomUUID`.
 - **Diseño:** colores solo por tokens de `globals.css` (`--note-*`, `--brand`, etc.); no hardcodear hex en componentes salvo el isotipo y los `HighlightStyle` de CodeMirror en `NoteEditor.tsx` (espejan los tokens, mantenerlos en sync).
-- **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. `.agents/working-progress/knowledge/research-ui-supabase-features.md` contiene la investigación de migración UI (Radix/shadcn), Supabase y features propuestas. No existe `TECHNICAL_DOCUMENTATION.md`.
+- **Documentación:** `docs/ROADMAP.md` registra mejoras futuras. Al cerrar un ítem del WP, revisar `docs/ROADMAP.md`: tildar la línea que corresponde o agregarla con el número del ítem (por ejemplo [010]). `.agents/working-progress/knowledge/research-ui-supabase-features.md` contiene la investigación de migración UI (Radix/shadcn), Supabase y features propuestas. No existe `TECHNICAL_DOCUMENTATION.md`.
 - **Package manager:** solo pnpm. Lockfile: `pnpm-lock.yaml`.
 - Ignorar `.kilocode/` — es boilerplate de un template genérico (menciona Bun, no aplica a este stack).
 
