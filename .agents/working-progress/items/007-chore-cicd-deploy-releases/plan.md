@@ -53,9 +53,9 @@ CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + Cl
 - [x] V2 `actionlint` sobre `.github/workflows/` (vía `pnpm dlx` o binario, si está disponible) -- esperado: sin errores
 - [x] V3 `grep -rnE 'uses: [^@]+@v[0-9]' .github/workflows/` -- esperado: sin resultados (todo fijado por SHA)
 - [x] V4 PR a `main` con estos cambios -- esperado: job CI verde en `gh pr checks` (cubre C1)
-- [ ] V5 Tras mergear un `feat`: release-please abre el PR de release; al mergearlo, `gh release view vX.Y.Z` existe, `CHANGELOG.md` tiene la entrada y `git cat-file -t vX.Y.Z` informa el tipo de tag (cubre C2; ver Q1)
+- [x] V5 Tras mergear un `feat`: release-please abre el PR de release; al mergearlo, `gh release view vX.Y.Z` existe, `CHANGELOG.md` tiene la entrada y `git cat-file -t vX.Y.Z` informa el tipo de tag (cubre C2; ver Q1) -- PR #5 mergeado 2026-12-14 16:48Z; `gh release view v0.2.0` publicada, `CHANGELOG.md` con `## [0.2.0]`, `git cat-file -t v0.2.0` = `commit` (tag liviano)
 - [x] V6 `grep -rniE 'aws_(access|secret)|AKIA' .github/ release-please-config.json` y `gh secret list` -- esperado: sin credenciales de AWS; `gh variable list -e production` muestra solo ARN y datos no secretos (cubre C3)
-- [ ] V7 El job deploy del mismo run termina verde y `curl -s https://minguitod-demo.lucianodlf.com.ar/version.json` devuelve el tag nuevo en minutos (cubre C4)
+- [x] V7 El job deploy del mismo run termina verde y `curl -s https://minguitod-demo.lucianodlf.com.ar/version.json` devuelve el tag nuevo en minutos (cubre C4) -- run `49339465282`: `release-please` success y `deploy / deploy` success (48 s); `curl` devuelve `{"version":"v0.2.0"}`
 - [x] V8 `gh workflow run deploy.yml` -- esperado: redeploy manual verde
 
 ## Desvíos
@@ -63,8 +63,11 @@ CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + Cl
 
 - 2026-12-14: P3.4 queda repartido: sección corta en `README.md` ("Releases y deploy") con enlace a `docs/releases.md` (flujo completo, nuevo) y `docs/deploy-aws.md` (infra y configuración inicial), para no duplicar. V2 con `actionlint` v1.7.12 instalado con `go install` en `~/.local/bin`: sin errores.
 
+- 2026-12-14: primer ciclo completo real. Se mergearon el PR de release #5 (v0.2.0) y luego el PR de Dependabot #4 (acciones: pnpm/action-setup 6.1.1, setup-node 7.2.0, configure-aws-credentials 6.3.2); la release `v0.2.0` desplegó sin intervención del lado del workflow. Q1 resuelta con evidencia: el tag es liviano. Impacto: C2 pide "anotado"; propuesta, aceptar el tag liviano y reescribir C2.
+- 2026-12-14: observaciones de V5. (a) La primera release arrastró todo el historial previo (14 `feat` y 4 `fix` desde antes de [007]) porque no hay `bootstrap-sha`; es aceptable para v0.2.0. (b) release-please insertó `## [0.2.0]` encima de `## [Unreleased]`, que quedó debajo con el texto "Historial previo a la primera versión" y su contenido manual: duplica lo que ya cubre la sección 0.2.0; se difiere a INBOX. (c) El usuario aprobó con un botón un "Waiting for review" en un deploy; el environment `production` no tiene revisores (`protection_rules: []` por API) y en el run `49339465282` no hubo espera; sin evidencia de la causa, se anota si vuelve a ocurrir.
+
 ## Preguntas abiertas
-- Q1: release-please crea el tag a través de la API de releases de GitHub; creo (sin verificar) que queda liviano, no anotado, y C2 pide anotado. Aceptar el tag de release-please y ajustar C2 / agregar un paso que recree el tag anotado tras la release. Recomendada: aceptar y ajustar C2, porque recrear el tag agrega permisos de escritura y un paso frágil sin beneficio práctico; se decide con el resultado de V5.
+- Q1 (resultado de V5: `git cat-file -t v0.2.0` = `commit`, tag liviano; falta que el usuario acepte ajustar C2): release-please crea el tag a través de la API de releases de GitHub; creo (sin verificar) que queda liviano, no anotado, y C2 pide anotado. Aceptar el tag de release-please y ajustar C2 / agregar un paso que recree el tag anotado tras la release. Recomendada: aceptar y ajustar C2, porque recrear el tag agrega permisos de escritura y un paso frágil sin beneficio práctico; se decide con el resultado de V5.
 
 ## Referencias
 - [002] research (versiones y OIDC): `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md`

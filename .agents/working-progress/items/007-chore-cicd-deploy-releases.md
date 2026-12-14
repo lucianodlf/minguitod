@@ -2,17 +2,17 @@
 id: "007"
 title: CI/CD con deploy por OIDC y releases vX.Y.Z
 type: chore
-status: doing           # backlog | todo | doing | verify | done | blocked | dropped
+status: verify           # backlog | todo | doing | verify | done | blocked | dropped
 priority: alta          # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: M                 # S = 1 sesión | M = 2-3 | L = épica
 parent: "003"
 depends_on: ["004", "006"]
 blocked_by:
 ref: []
-sessions: 0             # sesiones reales; lo suma /wp-save
+sessions: 1             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-10-28
-updated: 2026-11-05
+updated: 2026-12-14
 closed:
 ---
 
@@ -28,10 +28,10 @@ Con la infra de [006] creada, el deploy pasa a GitHub Actions sin access keys (O
 4. Acciones fijadas por SHA o por versión mayor, según lo que se decida en el plan.
 
 ## Criterios de aceptación
-- [ ] C1 PR a `main` corre CI verde.
-- [ ] C2 Merge del PR de release crea tag `vX.Y.Z` anotado, GitHub Release y entrada en `CHANGELOG.md`.
-- [ ] C3 Sin secretos de AWS en el repo ni en GitHub (solo el ARN del rol como variable).
-- [ ] C4 Verificación de punta a punta: un cambio `feat` mergeado genera release y en minutos `https://minguitod-demo.lucianodlf.com.ar` muestra la versión nueva.
+- [x] C1 PR a `main` corre CI verde.
+- [x] C2 Merge del PR de release crea tag `vX.Y.Z` anotado, GitHub Release y entrada en `CHANGELOG.md`.
+- [x] C3 Sin secretos de AWS en el repo ni en GitHub (solo el ARN del rol como variable).
+- [x] C4 Verificación de punta a punta: un cambio `feat` mergeado genera release y en minutos `https://minguitod-demo.lucianodlf.com.ar` muestra la versión nueva.
 
 ## Fuera de alcance
 - Imagen Docker (va en [008]).
@@ -39,10 +39,11 @@ Con la infra de [006] creada, el deploy pasa a GitHub Actions sin access keys (O
 
 ## Verificación
 <!-- La completa el agente al pasar a verify. -->
-Veredicto: verified | partial | failed
-- Evidencia: comando + resultado, captura o caso reproducido.
-- Señales de desvío: funcionalidad no pedida / tests tocados / idas y vueltas: ninguna | detalle.
-- Pendiente manual (usuario): ...
+Veredicto: partial
+- Evidencia: V1 a V8 hechas en `.agents/working-progress/items/007-chore-cicd-deploy-releases/plan.md`. CI verde en PR y en `main` (runs `49334847843`, `49339465360`, `49340233064`). `gh release view v0.2.0` existe (publicada 2026-12-14T16:48Z), `CHANGELOG.md` con `## [0.2.0]`, `package.json` y manifest en `0.2.0`. Run `49339465282`: `release-please` y `deploy / deploy` en success. `curl -s https://minguitod-demo.lucianodlf.com.ar/version.json` devuelve `{"version":"v0.2.0"}`. `actionlint` v1.7.12 sin errores.
+- Parcial por C2: pide tag anotado y `git cat-file -t v0.2.0` informa `commit` (liviano). Los demás criterios cumplen.
+- Señales de desvío: ninguna (sin funcionalidad no pedida ni tests tocados). Idas y vueltas: el `sub` inmutable del rol OIDC obligó a redeploy de la infra (ver Desvíos del plan).
+- Pendiente manual (usuario): decidir Q1 (aceptar tag liviano y ajustar C2); contar si el "Waiting for review" vuelve a aparecer.
 
 ## Cierre
 <!-- La completa /wp-done: 2-3 líneas, commits, knowledge actualizado, futures. -->

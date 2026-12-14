@@ -34,3 +34,4 @@ Los dos directorios comparten remoto (`origin/main`) y divergieron desde `ba9a41
 
 ## Diferido de [004] (2026-10-28)
 - `origin/main` traía cambios de UI que no se aplicaron en el merge (resueltos con la versión shadcn de MinguitoD): logo SVG y título `notes md` en el header de `src/app/page.tsx`, y ajustes responsive (header compacto, editor a pantalla completa en móvil) en `src/app/page.tsx` y `src/components/NoteEditor.tsx`. Recuperables con `git show 20b611d -- src/app/page.tsx src/components/NoteEditor.tsx`. Es código de la app: fuera del alcance de [004].
+- (diferido de [007]) `CHANGELOG.md`: release-please dejó `## [Unreleased]` (historial previo escrito a mano) debajo de `## [0.2.0]`, duplicando su contenido. Evidencia: `CHANGELOG.md:36`. Ubicación: `CHANGELOG.md:36`
