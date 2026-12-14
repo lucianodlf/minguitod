@@ -3,7 +3,7 @@
   "watch": { "include": ["bin/**", "lib/**"] },
   "context": {
     "domainName": "minguitod-demo.lucianodlf.com.ar",
-    "githubRepo": "lucianodlf/minguitod",
+    "githubRepo": "lucianodlf@25226996/minguitod@1437745830",
     "githubEnvironment": "production",
     "budgetEmail": "",
     "budgetLimitUsd": 1,

@@ -221,7 +221,7 @@ Primer deploy del sitio (build + `s3 sync` + invalidación):
 ./infra/scripts/04-publish-site.sh
 ```
 >cm Complete el publish, quedo en espera mostrando E1J9DXBVQBVZ9P (esto lo devulve amazon? como puedo verificar en la consola de amazon?)
-> resp: Sí, es el ID de la invalidación que CloudFront devuelve a `aws cloudfront create-invalidation`; es la última línea del script, que termina ahí sin esperar (la invalidación sigue `InProgress` unos minutos). En la consola: CloudFront → Distributions → tu distribución → pestaña **Invalidations** (estado `In progress` / `Completed`). Por CLI: `aws cloudfront get-invalidation --distribution-id <DistributionId> --id E1J9DXBVQBVZ9P --query Invalidation.Status --output text --profile minguitod`, o `aws cloudfront wait invalidation-completed --distribution-id <DistributionId> --id E1J9DXBVQBVZ9P --profile minguitod` para bloquear hasta que termine.
+> resp: No: `E1J9DXBVQBVZ9P` es el ID de la distribución de CloudFront (output `DistributionId`), y aparece en la confirmación `Publicar ... e invalidar E1J9DXBVQBVZ9P? [s/N]`, que espera tu respuesta. El ID de la invalidación es otro y lo imprime la última línea del script después de confirmar. En la consola: CloudFront → Distributions → `E1J9DXBVQBVZ9P` → pestaña **Invalidations** (`In progress` / `Completed`). Por CLI: `aws cloudfront list-invalidations --distribution-id E1J9DXBVQBVZ9P --profile minguitod`, o `aws cloudfront wait invalidation-completed --distribution-id E1J9DXBVQBVZ9P --id <InvalidationId> --profile minguitod`.
 
 Verificación (no necesita credenciales):
 
@@ -257,7 +257,7 @@ Después probá a mano: crear, editar y buscar con `Ctrl+K`; cambiar el tema; re
 AWS_PROFILE=minguitod ./infra/scripts/github-setup.sh
 ```
 
-Imprime los comandos `gh` para crear el environment `production` y sus variables (`AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`). No hay secretos: el rol se asume por OIDC y solo acepta tokens de `repo:lucianodlf/minguitod:environment:production`.
+Imprime los comandos `gh` para crear el environment `production` y sus variables (`AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`). No hay secretos: el rol se asume por OIDC y solo acepta tokens de `repo:nvironment:production` (formato inmutable del `sub`, que usa este repo).
 
 Además, en GitHub → Settings → Actions → General: **Allow GitHub Actions to create and approve pull requests** (release-please abre el PR de release).
 

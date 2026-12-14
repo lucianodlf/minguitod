@@ -10,7 +10,7 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 export interface SiteConfig {
   /** Subdominio servido por CloudFront (DNS en Cloudflare). Vacío = solo `*.cloudfront.net`. */
   domainName: string;
-  /** `owner/repo` autorizado a asumir el rol de deploy. */
+  /** `owner@ownerId/repo@repoId` autorizado (el repo usa `sub` inmutable: `gh api repos/OWNER/REPO/actions/oidc/customization/sub`). */
   githubRepo: string;
   /** Environment de GitHub Actions autorizado (condición `sub`). */
   githubEnvironment: string;
@@ -30,7 +30,7 @@ export function readSiteConfig(scope: Construct): SiteConfig {
   };
   return {
     domainName: ctx('domainName'),
-    githubRepo: ctx('githubRepo', 'lucianodlf/minguitod'),
+    githubRepo: ctx('githubRepo', 'lucianodlf@25226996/minguitod@1437745830'),
     githubEnvironment: ctx('githubEnvironment', 'production'),
     budgetEmail: ctx('budgetEmail'),
     budgetLimitUsd: Number(ctx('budgetLimitUsd', '1')),

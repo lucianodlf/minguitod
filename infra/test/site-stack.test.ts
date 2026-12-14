@@ -4,7 +4,7 @@ import { INDEX_REWRITE_CODE, SiteStack, type SiteConfig } from '../lib/site-stac
 
 const baseConfig: SiteConfig = {
   domainName: 'minguitod.demo.example.com',
-  githubRepo: 'owner/repo',
+  githubRepo: 'owner@1/repo@2',
   githubEnvironment: 'production',
   budgetEmail: 'alertas@example.com',
   budgetLimitUsd: 1,
@@ -78,7 +78,7 @@ describe('SiteStack', () => {
             Condition: {
               StringEquals: {
                 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-                'token.actions.githubusercontent.com:sub': 'repo:owner/repo:environment:production',
+                'token.actions.githubusercontent.com:sub': 'repo:owner@1/repo@2:environment:production',
               },
             },
           }),
