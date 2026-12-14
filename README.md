@@ -105,7 +105,7 @@ DESIGN.md · PRODUCT.md   # sistema de diseño y producto
 
 ## Roadmap
 
-Ver [`docs/ROADMAP.md`](./docs/ROADMAP.md). Próximo: deploy en AWS, sync entre dispositivos ([`docs/backend-aws.md`](./docs/backend-aws.md)), integración con Obsidian.
+Ver [`docs/ROADMAP.md`](./docs/ROADMAP.md). Próximo: Content-Security-Policy de la demo, sync entre dispositivos ([`docs/backend-aws.md`](./docs/backend-aws.md)) e integración con Obsidian.
 
 ## Licencia
 
