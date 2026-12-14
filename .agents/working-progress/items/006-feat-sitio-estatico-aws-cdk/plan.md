@@ -34,7 +34,7 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 ## Pasos
 ### F1: App estática
 - [x] P1.1 `next.config.ts` -- `output: "export"`, `trailingSlash: true` -- ya probado en [002]; genera `out/settings/index.html` y `out/404.html`
-- [ ] P1.2 `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` -- confirmar que `out/` existe y la app sigue verde
+- [x] P1.2 `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` -- confirmar que `out/` existe y la app sigue verde
 
 ### F2: Proyecto CDK
 - [x] P2.1 `infra/` -- `npx aws-cdk@latest init app --language typescript`, pasar a pnpm (borrar `package-lock.json`, `pnpm install`), fijar `aws-cdk-lib` en la última 2.x -- se reusa el scaffold oficial (jest + ts-jest ya incluidos)
@@ -55,7 +55,7 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - [x] P3.3 `infra/` -- `pnpm cdk deploy`; mientras espera el certificado, `aws acm describe-certificate --region us-east-1` da el CNAME de validación -> crearlo en Cloudflare (MCP de [005] o a mano), DNS-only
 - [x] P3.4 Cloudflare -- CNAME `minguitod-demo` -> dominio `*.cloudfront.net` del output, DNS-only
 - [x] P3.5 raíz -- `pnpm build`, `aws s3 sync out/ s3://<bucket> --delete`, `aws cloudfront create-invalidation --distribution-id <id> --paths "/*"`
-- [ ] P3.6 `README.md` -- sección "Deploy" con bootstrap, deploy de la infra, sync e invalidación; link de la demo a la URL nueva -- alcance 6
+- [x] P3.6 `README.md` -- sección "Deploy" con bootstrap, deploy de la infra, sync e invalidación; link de la demo a la URL nueva -- alcance 6
 
 ### F4: Decisión de cuenta (C3)
 - [x] P4.1 `.agents/working-progress/knowledge/decisions.md` -- registrar Paid plan sí o no con fecha, según P3.1 y lo que decida el usuario al cierre
@@ -65,14 +65,14 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - [ ] P4.2 Solo si queda en Paid plan: suscribir la distribución al plan flat-rate Free desde la consola de CloudFront y anotarlo
 
 ## Verificación
-- [ ] V1 `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` en la raíz -- esperado: exit 0, `out/settings/index.html` existe (cubre que la app siga verde)
+- [x] V1 `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` en la raíz -- esperado: exit 0, `out/settings/index.html` existe (cubre que la app siga verde)
 - [x] V2 `cd infra && pnpm test && pnpm cdk synth` -- esperado: tests pasan y synth sin errores (cubre C1)
 - [x] V3 `pnpm cdk deploy` -- esperado: `UPDATE_COMPLETE` o `CREATE_COMPLETE` con los 4 outputs (cubre C1)
 - [ ] V4 `aws s3api get-public-access-block --bucket <bucket>` -- esperado: los cuatro flags en `true`; `curl -I https://<bucket>.s3.amazonaws.com/index.html` -> 403 (cubre C1)
 - [ ] V5 `aws budgets describe-budgets --account-id <cuenta>` y `describe-notifications-for-budget` -- esperado: presupuesto de 1 USD con suscriptor email (cubre C2). Pendiente manual (usuario): confirmar en la consola que el Budget está activo y que el email es el correcto
 - [ ] V6 Chequeo: `decisions.md` tiene la línea de Paid plan con fecha y, si aplica, la distribución figura en el plan flat-rate (cubre C3)
 - [x] V7 `curl -sI https://minguitod-demo.lucianodlf.com.ar/` y `.../settings` -- esperado: 200, certificado válido, headers `strict-transport-security` y `x-content-type-options` (cubre C4)
-- [ ] V8 Pendiente manual (usuario), en el navegador sobre la URL final: crear, editar y buscar con Ctrl+K una nota; cambiar el tema; recargar en `/settings/` sin 404 (cubre C4)
+- [x] V8 Pendiente manual (usuario), en el navegador sobre la URL final: crear, editar y buscar con Ctrl+K una nota; cambiar el tema; recargar en `/settings/` sin 404 (cubre C4)
 
 ## Desvíos
 - 2026-12-11: `docs/deploy-aws.md` paso 0 pasa a Paid plan con prioridad Always Free; paso 1 fija Identity Center Single-Region con AWS owned key; paso 5 agrega borrar el registro A provisorio antes del CNAME.

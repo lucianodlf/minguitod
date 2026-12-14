@@ -25,6 +25,7 @@ Ventaja principal: se reemplazan credenciales permanentes por temporales y se li
 
 - Condición `aud` = `sts.amazonaws.com` y condición `sub` = `repo:<repo>:environment:<environment>` (`infra/lib/site-stack.ts:152`). Solo el environment `production` puede asumir el rol.
 - AWS admite un solo proveedor OIDC por URL en la cuenta: si ya existe, se pasa `EXISTING_OIDC_PROVIDER_ARN` (`infra/lib/site-stack.ts:143`, `docs/deploy-aws.md`).
+- Trampa: con `use_immutable_subject: true` en el repo, el `sub` del token usa IDs inmutables (`lucianodlf@<id>/minguitod@<id>`) y la condición con el nombre no coincide: `AssumeRoleWithWebIdentity` falla. `githubRepo` de `infra/cdk.json` lleva los IDs y cambiarlo exige redeploy de la infra ([007]).
 - Las variables del environment (`AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`) no son secretos.
 
 ## Referencias

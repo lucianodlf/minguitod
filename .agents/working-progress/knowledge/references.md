@@ -42,7 +42,7 @@
 - https://keepachangelog.com/es-ES/1.1.0/ -- `.agents/working-progress/knowledge/research-ci-cd-github-actions.md` (2026-10-28)
 - http://127.0.0.1:54321 -- `.agents/working-progress/knowledge/research-ui-supabase-features.md` (2026-10-28)
 - https://minguitod-demo.lucianodlf.com.ar/ -- `.agents/working-progress/items/006-feat-sitio-estatico-aws-cdk/plan.md` (2026-10-28)
-- https://minguitod-demo.lucianodlf.com.ar/version.json -- `.agents/working-progress/items/007-chore-cicd-deploy-releases/plan.md` (2026-10-28)
+- https://minguitod-demo.lucianodlf.com.ar/version.json -- `.agents/working-progress/items/_done/007-chore-cicd-deploy-releases/plan.md` (2026-10-28)
 - https://docs.aws.amazon.com/agent-toolkit/latest/userguide/aws-cli.md -- `.agents/working-progress/items/_done/002-research-stack-deploy-aws/inputs/pre-research-new-deploy.md` (2026-10-28)
 - https://context7.com/websites/aws_amazon_amazondynamodb_developerguide -- `.agents/working-progress/items/_done/002-research-stack-deploy-aws/inputs/pre-research-new-deploy.md` (2026-10-28)
 - https://context7.com/websites/aws_amazon_lambda_dg -- `.agents/working-progress/items/_done/002-research-stack-deploy-aws/inputs/pre-research-new-deploy.md` (2026-10-28)
