@@ -2,7 +2,7 @@
 id: "012"
 title: Diagrama de arquitectura y ficha de portfolio actualizada
 type: docs
-status: verify          # backlog | todo | doing | verify | done | blocked | dropped
+status: done            # backlog | todo | doing | verify | done | blocked | dropped
 priority: media         # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: S                 # S = 1 sesión | M = 2-3 | L = épica
 parent:
@@ -13,7 +13,7 @@ sessions: 0             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-12-14
 updated: 2026-12-14
-closed:
+closed: 2026-12-14
 ---
 
 # [012] Diagrama de arquitectura y ficha de portfolio actualizada
@@ -40,4 +40,8 @@ Veredicto: verified
 - Pendiente manual (usuario): instalar la skill con `npx skills add cocoon-ai/architecture-diagram-generator` si se quiere registrada en `skills-lock.json`; `--sync-blog` del portfolio no se corrió (toca el repo del blog). Con el repo privado, el PNG del README no se ve desde afuera hasta [011].
 
 ## Cierre
-<!-- La completa /wp-done: 2-3 líneas, commits, knowledge actualizado, futures. -->
+Se agregó el diagrama de arquitectura (`docs/arquitectura/index.html` y `docs/arquitectura/arquitectura.png`), enlazado desde `README.md`, y se actualizó la ficha del portfolio (v0.2.0, demo desplegada, 99 tests, diagrama en la evidencia).
+
+Commits: `d16b5f3 docs: agregar diagrama de arquitectura y enlazarlo desde el README`.
+Knowledge: nada.
+Futures: no aplica (`docs`).
