@@ -2,7 +2,7 @@
 id: "001"
 title: Retomar NotesMD como MinguitoD
 type: epic
-status: backlog         # backlog | todo | doing | verify | done | blocked | dropped
+status: verify         # backlog | todo | doing | verify | done | blocked | dropped
 priority: media         # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: L                 # S = 1 sesión | M = 2-3 | L = épica
 parent:
@@ -32,9 +32,9 @@ El proyecto se derivó de ~/Projects/notesmd/ y la decisión es continuarlo aqu�
 3. Revisar las ideas de `docs/ROADMAP.md` y `ROADMAP-generalista-ideas.md` (volcadas en `.agents/working-progress/INBOX.md`) y decidir cuáles pasan a ítems.
 
 ## Criterios de aceptación
-- [ ] C1 El usuario confirma el estado resumido en `.agents/working-progress/STATUS.md` y `PROJECT.md`.
-- [ ] C2 Decidida la reconciliación con notesmd (qué traer, qué hacer con el remoto).
-- [ ] C3 Las ideas del INBOX quedaron descartadas o convertidas en ítems priorizados.
+- [x] C1 El usuario confirma el estado resumido en `.agents/working-progress/STATUS.md` y `PROJECT.md`.
+- [x] C2 Decidida la reconciliación con notesmd (qué traer, qué hacer con el remoto).
+- [x] C3 Las ideas del INBOX quedaron descartadas o convertidas en ítems priorizados.
 - [x] C4 Verificación de punta a punta: `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` pasa en este directorio.
 
 

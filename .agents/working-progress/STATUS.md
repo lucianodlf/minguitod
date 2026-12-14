@@ -15,7 +15,6 @@ focus: ["008", "010"]
 - Futures: nada. Cosecha: solo esa línea de `decisions.md`.
 
 ## Próximo paso
-- Subir a `origin` los 7 commits locales sin push de `main` (6 anteriores más el de este cierre).
 - Elegir el próximo ítem entre [008] y [010].
 
 ## Esperando tu decisión
