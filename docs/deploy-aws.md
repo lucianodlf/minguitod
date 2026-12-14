@@ -84,11 +84,87 @@ export AWS_PROFILE=minguitod
 
 Muestra la identidad (avisa si es root), si ya existe un proveedor OIDC de GitHub (AWS admite uno por URL; si existe, exportá `EXISTING_OIDC_PROVIDER_ARN` como indica el script), si falta el bootstrap de CDK y el estado del stack.
 
+>cm salida:
+```bash
+ ./infra/scripts/00-preflight.sh
+==> Identidad del perfil 'minguitod'
+    arn:aws:sts::088912425790:assumed-role/AWSReservedSSO_AdministratorAccess_e33165ae1da33fff/lucianodlf
+==> Cuenta y región
+    cuenta: 088912425790  región: us-east-1
+==> Proveedor OIDC de GitHub existente (AWS admite uno por URL)
+    No existe: el stack lo crea.
+==> Bootstrap de CDK en us-east-1
+    Falta. Siguiente paso: ./01-bootstrap.sh
+==> Stack MinguitodSite
+    No desplegado todavía.
+```
+
+
 ## Paso 3 — Bootstrap de CDK (una vez por cuenta y región)
 
 ```bash
 ./infra/scripts/01-bootstrap.sh
 ```
+
+>cm salida:
+```bash
+ ./infra/scripts/01-bootstrap.sh 
+Se va a crear el stack CDKToolkit en aws://088912425790/us-east-1. ¿Continuar? [s/N] s
+Lockfile is up to date, resolution step is skipped
+Packages: +297
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 10.30.2 → 12.29.0.      │
+   │     Changelog: https://pnpm.io/v/12.29.0      │
+   │   To update, run: corepack use pnpm@12.29.0   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+
+Downloading aws-cdk-lib@2.275.0: 37.86 MB/37.86 MB, done
+Downloading @aws-cdk/asset-awscli-v1@2.2.292: 21.17 MB/21.17 MB, done
+Downloading aws-cdk@2.1147.0: 8.13 MB/8.13 MB, done
+Progress: resolved 297, reused 253, downloaded 44, added 297, done
+
+dependencies:
++ aws-cdk-lib 2.275.0
++ constructs 10.8.1
+
+devDependencies:
++ @types/jest 29.5.14
++ @types/node 24.19.2
++ aws-cdk 2.1147.0
++ jest 29.7.0
++ ts-jest 29.4.15
++ ts-node 10.9.2
++ typescript 5.9.3
+
+Done in 2.9s using pnpm v10.30.2
+
+> minguitod-infra@0.1.0 cdk /home/rafiki/Projects/MinguitoD/infra
+> cdk bootstrap aws://088912425790/us-east-1
+
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "npm-globalconfig". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "_jsr-registry". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm notice
+npm notice New minor version of npm available! 11.18.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+ ⏳  Bootstrapping environment aws://088912425790/us-east-1...
+Trusted accounts for deployment: (none)
+Trusted accounts for lookup: (none)
+Using default execution policy of 'arn:aws:iam::aws:policy/AdministratorAccess'. Pass '--cloudformation-execution-policies' to customize.
+CDKToolkit: creating CloudFormation changeset...
+✅  Environment aws://088912425790/us-east-1 bootstrapped.
+****************************************************
+*** Newer version of CDK is available [2.1150.0] ***
+*** Upgrade recommended (npm install -g aws-cdk) ***
+****************************************************
+```
+
 
 ## Paso 4 — Desplegar la infraestructura y validar el certificado
 
@@ -112,7 +188,18 @@ Te imprime el CNAME de validación. En Cloudflare → DNS → Records → Add re
 |---|---|---|---|
 | CNAME | `_xxxx.minguitod-demo` (lo que imprima el script) | `_yyyy.acm-validations.aws` | **DNS only** (nube gris) |
 
-Cloudflare no permite proxyar destinos `acm-validations.aws`. En unos minutos ACM valida y el deploy termina con los outputs (`BucketName`, `DistributionId`, `DistributionDomainName`, `DeployRoleArn`), guardados en `infra/cdk-outputs.json` (no se versiona).
+El CNAME lo creás vos a mano: CDK no gestiona Cloudflare, y mientras no exista el stack sigue en `CREATE_IN_PROGRESS` y el certificado en `Pending validation` (en ese estado el stack todavía no tiene outputs). Cloudflare no permite proxyar destinos `acm-validations.aws`. Cuando ACM valida (unos minutos), el stack sigue creando la distribución y el deploy termina con los outputs (`BucketName`, `DistributionId`, `DistributionDomainName`, `DeployRoleArn`, `CertificateArn`), guardados en `infra/cdk-outputs.json` (no se versiona).
+
+El CNAME de validación tiene otro nombre (`_xxxx.minguitod-demo...`) que el registro `A` de `minguitod-demo`, así que no chocan: el `A` se queda hasta el paso 5.
+
+Para seguir el estado sin la consola (reemplazá `<ARN>` por el `CertificateArn` que ves en ACM):
+
+```bash
+aws acm describe-certificate --certificate-arn <ARN> --region us-east-1 --profile minguitod --query Certificate.Status --output text
+dig +short CNAME _xxxx.minguitod-demo.lucianodlf.com.ar
+```
+
+El primero debe pasar de `PENDING_VALIDATION` a `ISSUED`. Si `dig` no devuelve el destino `acm-validations.aws`, el registro todavía no se propagó o está mal escrito.
 
 Sin dominio propio (solo `*.cloudfront.net`): `DOMAIN_NAME= ./infra/scripts/02-deploy-infra.sh` y salteá los CNAME.
 

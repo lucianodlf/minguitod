@@ -1,7 +1,7 @@
 ---
 item: "006"
 approved: 2026-10-28     # fecha en que el usuario lo aprobó; vacío = borrador
-updated: 2026-10-28
+updated: 2026-12-13
 ---
 
 # Plan [006] Sitio estático en AWS con CDK y subdominio Cloudflare
@@ -33,26 +33,26 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 
 ## Pasos
 ### F1: App estática
-- [ ] P1.1 `next.config.ts` -- `output: "export"`, `trailingSlash: true` -- ya probado en [002]; genera `out/settings/index.html` y `out/404.html`
+- [x] P1.1 `next.config.ts` -- `output: "export"`, `trailingSlash: true` -- ya probado en [002]; genera `out/settings/index.html` y `out/404.html`
 - [ ] P1.2 `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` -- confirmar que `out/` existe y la app sigue verde
 
 ### F2: Proyecto CDK
-- [ ] P2.1 `infra/` -- `npx aws-cdk@latest init app --language typescript`, pasar a pnpm (borrar `package-lock.json`, `pnpm install`), fijar `aws-cdk-lib` en la última 2.x -- se reusa el scaffold oficial (jest + ts-jest ya incluidos)
-- [ ] P2.2 `tsconfig.json`, `eslint.config.mjs`, `jest.config.js`, `.gitignore` -- excluir `infra/` -- si no, `pnpm typecheck` y `pnpm test` de la raíz toman los `.ts` de CDK sin sus dependencias
-- [ ] P2.3 `infra/cdk.json` -- context `domainName: minguitod-demo.lucianodlf.com.ar`, `githubRepo` (el que deje [004]; hoy `lucianodlf/notesmd`), `budgetEmail`
-- [ ] P2.4 `infra/lib/site-stack.ts` -- `s3.Bucket` con `BlockPublicAccess.BLOCK_ALL`, `enforceSSL`, `RemovalPolicy.DESTROY` + `autoDeleteObjects: false` -- demo descartable, pero sin custom resource que borre objetos
-- [ ] P2.5 `infra/lib/site-stack.ts` -- `cloudfront.Function` (`JS_2_0`, `VIEWER_REQUEST`): URI que termina en `/` -> agregar `index.html`; URI sin extensión -> agregar `/index.html` -- recargar `/settings` o `/settings/` no da 404
-- [ ] P2.6 `infra/lib/site-stack.ts` -- `Distribution` con `S3BucketOrigin.withOriginAccessControl(bucket)`, `defaultRootObject: 'index.html'`, `ResponseHeadersPolicy.SECURITY_HEADERS`, `errorResponses` 403/404 -> `/404.html` con código 404, `domainNames` + `certificate`
-- [ ] P2.7 `infra/lib/site-stack.ts` -- `acm.Certificate` con `CertificateValidation.fromDns()` sin hosted zone -- la validación la resuelve el CNAME en Cloudflare (F3)
-- [ ] P2.8 `infra/lib/site-stack.ts` -- `budgets.CfnBudget` mensual USD 1, tipo COST, notificaciones al email del context por ACTUAL >= 80 % y FORECASTED >= 100 % (verificar en la API doc que no exista una L2 antes de usar L1)
-- [ ] P2.9 `infra/lib/site-stack.ts` -- `iam.OidcProviderNative` (`https://token.actions.githubusercontent.com`, `clientIds: ['sts.amazonaws.com']`) y rol con `OpenIdConnectPrincipal` (`aud` y `sub` con `StringEquals`); `bucket.grantReadWrite` + `bucket.grantDelete` + `distribution.grantCreateInvalidation` -- AWS admite un solo proveedor por URL: antes de deployar, `aws iam list-open-id-connect-providers`; si ya existe, importarlo con `fromOpenIdConnectProviderArn`
-- [ ] P2.10 `infra/lib/site-stack.ts` -- `CfnOutput`: nombre del bucket, ID y dominio de la distribución, ARN del rol -- [007] y el README los consumen
-- [ ] P2.11 `infra/test/site-stack.test.ts` -- reemplazar el test del scaffold por aserciones: bucket con `PublicAccessBlockConfiguration` completo, OAC presente, función asociada a viewer-request, Budget de 1 USD, trust policy con el `sub` esperado
+- [x] P2.1 `infra/` -- `npx aws-cdk@latest init app --language typescript`, pasar a pnpm (borrar `package-lock.json`, `pnpm install`), fijar `aws-cdk-lib` en la última 2.x -- se reusa el scaffold oficial (jest + ts-jest ya incluidos)
+- [x] P2.2 `tsconfig.json`, `eslint.config.mjs`, `jest.config.js`, `.gitignore` -- excluir `infra/` -- si no, `pnpm typecheck` y `pnpm test` de la raíz toman los `.ts` de CDK sin sus dependencias
+- [x] P2.3 `infra/cdk.json` -- context `domainName: minguitod-demo.lucianodlf.com.ar`, `githubRepo` (el que deje [004]; hoy `lucianodlf/notesmd`), `budgetEmail`
+- [x] P2.4 `infra/lib/site-stack.ts` -- `s3.Bucket` con `BlockPublicAccess.BLOCK_ALL`, `enforceSSL`, `RemovalPolicy.DESTROY` + `autoDeleteObjects: false` -- demo descartable, pero sin custom resource que borre objetos
+- [x] P2.5 `infra/lib/site-stack.ts` -- `cloudfront.Function` (`JS_2_0`, `VIEWER_REQUEST`): URI que termina en `/` -> agregar `index.html`; URI sin extensión -> agregar `/index.html` -- recargar `/settings` o `/settings/` no da 404
+- [x] P2.6 `infra/lib/site-stack.ts` -- `Distribution` con `S3BucketOrigin.withOriginAccessControl(bucket)`, `defaultRootObject: 'index.html'`, `ResponseHeadersPolicy.SECURITY_HEADERS`, `errorResponses` 403/404 -> `/404.html` con código 404, `domainNames` + `certificate`
+- [x] P2.7 `infra/lib/site-stack.ts` -- `acm.Certificate` con `CertificateValidation.fromDns()` sin hosted zone -- la validación la resuelve el CNAME en Cloudflare (F3)
+- [x] P2.8 `infra/lib/site-stack.ts` -- `budgets.CfnBudget` mensual USD 1, tipo COST, notificaciones al email del context por ACTUAL >= 80 % y FORECASTED >= 100 % (verificar en la API doc que no exista una L2 antes de usar L1)
+- [x] P2.9 `infra/lib/site-stack.ts` -- `iam.OidcProviderNative` (`https://token.actions.githubusercontent.com`, `clientIds: ['sts.amazonaws.com']`) y rol con `OpenIdConnectPrincipal` (`aud` y `sub` con `StringEquals`); `bucket.grantReadWrite` + `bucket.grantDelete` + `distribution.grantCreateInvalidation` -- AWS admite un solo proveedor por URL: antes de deployar, `aws iam list-open-id-connect-providers`; si ya existe, importarlo con `fromOpenIdConnectProviderArn`
+- [x] P2.10 `infra/lib/site-stack.ts` -- `CfnOutput`: nombre del bucket, ID y dominio de la distribución, ARN del rol -- [007] y el README los consumen
+- [x] P2.11 `infra/test/site-stack.test.ts` -- reemplazar el test del scaffold por aserciones: bucket con `PublicAccessBlockConfiguration` completo, OAC presente, función asociada a viewer-request, Budget de 1 USD, trust policy con el `sub` esperado
 
 ### F3: Cuenta, DNS y primer deploy
-- [ ] P3.1 Consola de Billing -- verificar si la cuenta está en Free plan o Paid plan y anotar el resultado en la Verificación del ítem -- condiciona C3
-- [ ] P3.2 `infra/` -- `pnpm cdk bootstrap aws://<cuenta>/us-east-1` (una vez por cuenta y región)
-- [ ] P3.3 `infra/` -- `pnpm cdk deploy`; mientras espera el certificado, `aws acm describe-certificate --region us-east-1` da el CNAME de validación -> crearlo en Cloudflare (MCP de [005] o a mano), DNS-only
+- [x] P3.1 Consola de Billing -- verificar si la cuenta está en Free plan o Paid plan y anotar el resultado en la Verificación del ítem -- condiciona C3
+- [x] P3.2 `infra/` -- `pnpm cdk bootstrap aws://<cuenta>/us-east-1` (una vez por cuenta y región)
+- [x] P3.3 `infra/` -- `pnpm cdk deploy`; mientras espera el certificado, `aws acm describe-certificate --region us-east-1` da el CNAME de validación -> crearlo en Cloudflare (MCP de [005] o a mano), DNS-only
 - [ ] P3.4 Cloudflare -- CNAME `minguitod-demo` -> dominio `*.cloudfront.net` del output, DNS-only
 - [ ] P3.5 raíz -- `pnpm build`, `aws s3 sync out/ s3://<bucket> --delete`, `aws cloudfront create-invalidation --distribution-id <id> --paths "/*"`
 - [ ] P3.6 `README.md` -- sección "Deploy" con bootstrap, deploy de la infra, sync e invalidación; link de la demo a la URL nueva -- alcance 6
@@ -66,8 +66,8 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 
 ## Verificación
 - [ ] V1 `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` en la raíz -- esperado: exit 0, `out/settings/index.html` existe (cubre que la app siga verde)
-- [ ] V2 `cd infra && pnpm test && pnpm cdk synth` -- esperado: tests pasan y synth sin errores (cubre C1)
-- [ ] V3 `pnpm cdk deploy` -- esperado: `UPDATE_COMPLETE` o `CREATE_COMPLETE` con los 4 outputs (cubre C1)
+- [x] V2 `cd infra && pnpm test && pnpm cdk synth` -- esperado: tests pasan y synth sin errores (cubre C1)
+- [x] V3 `pnpm cdk deploy` -- esperado: `UPDATE_COMPLETE` o `CREATE_COMPLETE` con los 4 outputs (cubre C1)
 - [ ] V4 `aws s3api get-public-access-block --bucket <bucket>` -- esperado: los cuatro flags en `true`; `curl -I https://<bucket>.s3.amazonaws.com/index.html` -> 403 (cubre C1)
 - [ ] V5 `aws budgets describe-budgets --account-id <cuenta>` y `describe-notifications-for-budget` -- esperado: presupuesto de 1 USD con suscriptor email (cubre C2). Pendiente manual (usuario): confirmar en la consola que el Budget está activo y que el email es el correcto
 - [ ] V6 Chequeo: `decisions.md` tiene la línea de Paid plan con fecha y, si aplica, la distribución figura en el plan flat-rate (cubre C3)
@@ -77,6 +77,8 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 ## Desvíos
 - 2026-12-11: `docs/deploy-aws.md` paso 0 pasa a Paid plan con prioridad Always Free; paso 1 fija Identity Center Single-Region con AWS owned key; paso 5 agrega borrar el registro A provisorio antes del CNAME.
 - 2026-12-13: paso 1 de `docs/deploy-aws.md` agrega qué credenciales usar en el login del portal y la verificación con `aws sts get-caller-identity`; la explicación de `aws configure sso`, del perfil y de las opciones de skills y MCP quedó en `docs/aws-cuenta-e-identidad.md` sección 4. Identity Center y el perfil `minguitod` ya funcionan (paso 1 hecho); se instalaron 28 skills y el MCP `aws-mcp` ofrecidos por la CLI (decisiones en `.agents/working-progress/knowledge/decisions.md`). Pendiente del usuario: el MCP del proyecto apunta al perfil root `lucianodlf`.
+
+- 2026-12-13: primer deploy de `MinguitodSite` hecho (`CREATE_COMPLETE`, 8 recursos incluido `MonthlyBudget` `minguitod-monthly`). El stack sumó el output `CertificateArn` (el plan decía 4 outputs). `infra/scripts/02-deploy-infra.sh` ya no usa `--outputs-file` de CDK, que dejaba `infra/cdk-outputs.json` en `{}` en un run sin cambios: ahora escribe los outputs con `aws cloudformation describe-stacks`. `docs/deploy-aws.md` paso 4 aclara que el CNAME de validación se crea a mano, que el registro A convive hasta el paso 5 y cómo seguir el estado del certificado. Impacto: ninguno en el alcance. Pendiente: V5 (`describe-budgets` no corrido), P3.4 (CNAME final; el registro A ya se borró), P3.5, P3.6, P4.2.
 
 ## Referencias
 - [002] `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` (secciones Frameworks e IaC, Aclaraciones del usuario)

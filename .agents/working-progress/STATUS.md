@@ -1,32 +1,31 @@
 ---
-updated: 2026-11-16
-focus: ["006", "007", "005"]
+updated: 2026-12-13
+focus: ["006"]
 ---
 
 # Estado
 
 ## Foco
-- [006] Sitio estático en AWS con CDK (doing): código y `cdk synth` listos, falta que ejecutes `docs/deploy-aws.md` pasos 0-6.
-- [007] CI/CD con OIDC y releases (doing): archivos listos y protegidos por variables, faltan los settings del repo.
-- [005] Herramientas de agentes (verify, partial).
+- [006] Sitio estático en AWS con CDK (doing, paso 1 de `docs/deploy-aws.md` hecho)
 
 ## Último hecho
-- [009] cerrado con `/wp-done` forzado y veredicto `partial`. Commits `7885707`, `86dc47d`, `71a01d7`, `7a0ea5f`, `4e52a72`. Cosecha: nada. Futures: no aplica (epic).
-- `wp check`: ok. `wp status` reporta `wp strays: 2`, que no investigué.
+- Identity Center y el perfil `minguitod` funcionan.
+- `docs/aws-cuenta-e-identidad.md` sección 4 explica qué usuario y contraseña usar en el portal, qué escribe `aws configure sso` y qué es el perfil. Incluye la tabla de opciones de skills y MCP.
+- `docs/deploy-aws.md` paso 1 tiene el resumen del login y la verificación con `aws sts get-caller-identity`.
+- `.agents/working-progress/knowledge/decisions.md` registra tres decisiones: el perfil SSO, las 28 skills con el MCP `aws-mcp` (Claude Code y Gemini CLI) y un pendiente sobre el MCP.
 
 ## Próximo paso
-- Hacer la revisión visual de la app (claro, oscuro, mobile) con `pnpm dev`. Quedó anotada como pendiente de [009].
-- Seguir `docs/deploy-aws.md` pasos 0-6 para cerrar [006] y [007].
-- Revisar la Verificación de [005] y cerrarlo con `/wp-done`.
-- Renombrar el repo a `minguitod` en GitHub antes de [007] si se quiere (el badge de CI y OIDC dependen del nombre).
+- Paso 2 de `docs/deploy-aws.md`: `export AWS_PROFILE=minguitod` y `./infra/scripts/00-preflight.sh`.
 
 ## Esperando tu decisión
-- Pasar la cuenta de AWS de Free plan a Paid plan antes de los 6 meses (C3 de [006]).
-- Backend, login y multiusuario: a confirmar, entrada en `.agents/working-progress/INBOX.md`.
+- El MCP en `~/.claude.json` tiene `AWS_MCP_PROXY_PROFILES=lucianodlf` para este proyecto, que es el perfil de login como root. Cambiarlo a `minguitod` es mi propuesta. No lo toqué porque es configuración tuya fuera del repo.
+- El MCP actúa con `AdministratorAccess`, lo que choca con la regla de `CLAUDE.md` de no ejecutar comandos contra la cuenta. Opción: un permission set `ReadOnlyAccess` solo para el MCP.
+- El plugin `aws-core` duplica las skills y el MCP que instaló la CLI. Decidí no quitar nada.
+- En esta sesión el servidor `aws-mcp` no cargó sus herramientas.
 
 ## Verificación manual pendiente
-- Revisión visual de [009] (C6/V7) y `actionlint` sobre los workflows (V6, descarga bloqueada).
-- Dar de baja el proyecto en el panel de Vercel ([004]; pide login).
+- Correr `aws sts get-caller-identity --profile minguitod` y confirmar que el ARN contiene `AWSReservedSSO_AdministratorAccess` (yo no lo ejecuté).
+- Contraseña del usuario `lucianodlf` en Identity Center: según la guía, "Reset password" ofrece email o contraseña de un solo uso; no lo verifiqué contra la documentación.
 
 ## Futures
 - Últimos 3 cerrados: 0 feat, 1 refactor/chore/fix; feat sin chequeo: 0.

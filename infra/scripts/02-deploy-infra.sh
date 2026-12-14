@@ -16,5 +16,8 @@ pnpm test
 info "Cambios que se van a aplicar"
 pnpm cdk diff "${CONTEXT[@]}" || true
 confirm "¿Desplegar $STACK_NAME en $REGION?"
-pnpm cdk deploy "$STACK_NAME" "${CONTEXT[@]}" --require-approval broadening --outputs-file "$INFRA_DIR/cdk-outputs.json"
+pnpm cdk deploy "$STACK_NAME" "${CONTEXT[@]}" --require-approval broadening
+# Los outputs se leen del stack ya desplegado: --outputs-file de CDK deja el archivo vacío en un run sin cambios.
+aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$REGION" \
+  --query "Stacks[0].Outputs" --output json > "$INFRA_DIR/cdk-outputs.json"
 info "Listo. Outputs guardados en infra/cdk-outputs.json (no se versiona)."
