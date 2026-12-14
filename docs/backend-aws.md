@@ -1,6 +1,6 @@
 # Backend futuro en AWS: sync entre dispositivos (propuesta)
 
-Estado: **propuesta, sin implementar ni desplegar**. El backend, el login y el multiusuario siguen "a confirmar" (`.agents/working-progress/INBOX.md`). Este documento deja el contrato listo para que, cuando se decida, el trabajo sea enchufar y no rediseñar.
+Estado: **propuesta, sin implementar ni desplegar**. El backend, el login y el multiusuario siguen "a confirmar" (`docs/ROADMAP.md`, "Sync entre dispositivos"). Este documento deja el contrato listo para que, cuando se decida, el trabajo sea enchufar y no rediseñar.
 
 ## Qué ya está preparado en la app
 

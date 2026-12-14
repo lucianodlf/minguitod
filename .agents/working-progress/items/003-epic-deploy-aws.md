@@ -44,7 +44,7 @@ Hijos, en orden:
 - [ ] C3 Verificación de punta a punta: un release `vX.Y.Z` despliega solo y `https://minguitod-demo.lucianodlf.com.ar` sirve la app con las features actuales (crear, editar, buscar con Ctrl+K, tema, settings, recarga en `/settings/`).
 
 ## Fuera de alcance
-- Backend (Lambda, DynamoDB), login y multiusuario: a confirmar, anotado en `.agents/working-progress/INBOX.md`.
+- Backend (Lambda, DynamoDB), login y multiusuario: a confirmar, anotado en `docs/ROADMAP.md` (propuesta en `docs/backend-aws.md`).
 - Personalización de diseño y features nuevas.
 
 ## Restricciones
