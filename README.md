@@ -59,6 +59,8 @@ pnpm dev
 
 La app queda en <http://localhost:3000>. `pnpm build` genera el sitio estático en `out/`.
 
+Para correr y probar la app no hace falta nada más. Solo si vas a hacer commits con tu clon: los IDs de AWS del repo son marcadores (por ejemplo `<AWS_ACCOUNT_ID>`) y un filtro de git opcional (`scripts/anon-filter.sh`) los reemplaza por tus valores al leer los archivos y los vuelve a anonimizar al commitear. Los valores van en `.env.anonymize` (ignorado por git); los pasos de activación están en el encabezado del script. Con el filtro activado y sin ese archivo, `git add` falla a propósito.
+
 ## Comandos
 
 ```bash
