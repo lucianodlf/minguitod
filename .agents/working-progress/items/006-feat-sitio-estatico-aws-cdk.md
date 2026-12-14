@@ -9,10 +9,10 @@ parent: "003"
 depends_on: ["002", "005"]
 blocked_by:
 ref: []
-sessions: 2             # sesiones reales; lo suma /wp-save
+sessions: 3             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-10-28
-updated: 2026-12-13
+updated: 2026-12-14
 closed:
 ---
 

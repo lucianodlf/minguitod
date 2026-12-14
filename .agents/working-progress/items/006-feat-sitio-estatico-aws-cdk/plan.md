@@ -1,7 +1,7 @@
 ---
 item: "006"
 approved: 2026-10-28     # fecha en que el usuario lo aprobó; vacío = borrador
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Plan [006] Sitio estático en AWS con CDK y subdominio Cloudflare
@@ -53,8 +53,8 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - [x] P3.1 Consola de Billing -- verificar si la cuenta está en Free plan o Paid plan y anotar el resultado en la Verificación del ítem -- condiciona C3
 - [x] P3.2 `infra/` -- `pnpm cdk bootstrap aws://<cuenta>/us-east-1` (una vez por cuenta y región)
 - [x] P3.3 `infra/` -- `pnpm cdk deploy`; mientras espera el certificado, `aws acm describe-certificate --region us-east-1` da el CNAME de validación -> crearlo en Cloudflare (MCP de [005] o a mano), DNS-only
-- [ ] P3.4 Cloudflare -- CNAME `minguitod-demo` -> dominio `*.cloudfront.net` del output, DNS-only
-- [ ] P3.5 raíz -- `pnpm build`, `aws s3 sync out/ s3://<bucket> --delete`, `aws cloudfront create-invalidation --distribution-id <id> --paths "/*"`
+- [x] P3.4 Cloudflare -- CNAME `minguitod-demo` -> dominio `*.cloudfront.net` del output, DNS-only
+- [x] P3.5 raíz -- `pnpm build`, `aws s3 sync out/ s3://<bucket> --delete`, `aws cloudfront create-invalidation --distribution-id <id> --paths "/*"`
 - [ ] P3.6 `README.md` -- sección "Deploy" con bootstrap, deploy de la infra, sync e invalidación; link de la demo a la URL nueva -- alcance 6
 
 ### F4: Decisión de cuenta (C3)
@@ -71,7 +71,7 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - [ ] V4 `aws s3api get-public-access-block --bucket <bucket>` -- esperado: los cuatro flags en `true`; `curl -I https://<bucket>.s3.amazonaws.com/index.html` -> 403 (cubre C1)
 - [ ] V5 `aws budgets describe-budgets --account-id <cuenta>` y `describe-notifications-for-budget` -- esperado: presupuesto de 1 USD con suscriptor email (cubre C2). Pendiente manual (usuario): confirmar en la consola que el Budget está activo y que el email es el correcto
 - [ ] V6 Chequeo: `decisions.md` tiene la línea de Paid plan con fecha y, si aplica, la distribución figura en el plan flat-rate (cubre C3)
-- [ ] V7 `curl -sI https://minguitod-demo.lucianodlf.com.ar/` y `.../settings` -- esperado: 200, certificado válido, headers `strict-transport-security` y `x-content-type-options` (cubre C4)
+- [x] V7 `curl -sI https://minguitod-demo.lucianodlf.com.ar/` y `.../settings` -- esperado: 200, certificado válido, headers `strict-transport-security` y `x-content-type-options` (cubre C4)
 - [ ] V8 Pendiente manual (usuario), en el navegador sobre la URL final: crear, editar y buscar con Ctrl+K una nota; cambiar el tema; recargar en `/settings/` sin 404 (cubre C4)
 
 ## Desvíos
@@ -79,6 +79,7 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - 2026-12-13: paso 1 de `docs/deploy-aws.md` agrega qué credenciales usar en el login del portal y la verificación con `aws sts get-caller-identity`; la explicación de `aws configure sso`, del perfil y de las opciones de skills y MCP quedó en `docs/aws-cuenta-e-identidad.md` sección 4. Identity Center y el perfil `minguitod` ya funcionan (paso 1 hecho); se instalaron 28 skills y el MCP `aws-mcp` ofrecidos por la CLI (decisiones en `.agents/working-progress/knowledge/decisions.md`). Pendiente del usuario: el MCP del proyecto apunta al perfil root `lucianodlf`.
 
 - 2026-12-13: primer deploy de `MinguitodSite` hecho (`CREATE_COMPLETE`, 8 recursos incluido `MonthlyBudget` `minguitod-monthly`). El stack sumó el output `CertificateArn` (el plan decía 4 outputs). `infra/scripts/02-deploy-infra.sh` ya no usa `--outputs-file` de CDK, que dejaba `infra/cdk-outputs.json` en `{}` en un run sin cambios: ahora escribe los outputs con `aws cloudformation describe-stacks`. `docs/deploy-aws.md` paso 4 aclara que el CNAME de validación se crea a mano, que el registro A convive hasta el paso 5 y cómo seguir el estado del certificado. Impacto: ninguno en el alcance. Pendiente: V5 (`describe-budgets` no corrido), P3.4 (CNAME final; el registro A ya se borró), P3.5, P3.6, P4.2.
+- 2026-12-14: P3.4, P3.5, V7 y V8 hechos. CNAME `minguitod-demo` creado (DNS-only), `04-publish-site.sh` publicó y dejó la invalidación `E1J9DXBVQBVZ9P`; `05-verify.sh` dio 200 en `/`, `/settings/`, `/settings`, `/manifest.webmanifest` y `/sw.js`, 404 en `/no-existe/` y los tres headers de seguridad; el usuario probó el sitio a mano. Next quedó en 16.5.1 antes del publish (`e89f538`). `docs/deploy-aws.md` pasos 4 y 5 responden las dudas del usuario sobre la invalidación. Impacto: ninguno en el alcance. Pendiente: P3.6, P4.2, V1, V4, V5, V6; el paso 6 de deploy-aws es de [007].
 
 ## Referencias
 - [002] `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` (secciones Frameworks e IaC, Aclaraciones del usuario)

@@ -220,12 +220,34 @@ Primer deploy del sitio (build + `s3 sync` + invalidación):
 ```bash
 ./infra/scripts/04-publish-site.sh
 ```
+>cm Complete el publish, quedo en espera mostrando E1J9DXBVQBVZ9P (esto lo devulve amazon? como puedo verificar en la consola de amazon?)
+> resp: Sí, es el ID de la invalidación que CloudFront devuelve a `aws cloudfront create-invalidation`; es la última línea del script, que termina ahí sin esperar (la invalidación sigue `InProgress` unos minutos). En la consola: CloudFront → Distributions → tu distribución → pestaña **Invalidations** (estado `In progress` / `Completed`). Por CLI: `aws cloudfront get-invalidation --distribution-id <DistributionId> --id E1J9DXBVQBVZ9P --query Invalidation.Status --output text --profile minguitod`, o `aws cloudfront wait invalidation-completed --distribution-id <DistributionId> --id E1J9DXBVQBVZ9P --profile minguitod` para bloquear hasta que termine.
 
 Verificación (no necesita credenciales):
 
 ```bash
 ./infra/scripts/05-verify.sh https://minguitod-demo.lucianodlf.com.ar
 ```
+
+>cm La verificacion dio ok:
+> resp: Confirmado: las seis rutas responden lo esperado (`/no-existe/` da 404 a propósito) y los tres headers de seguridad están presentes.
+```bash
+./infra/scripts/05-verify.sh https://minguitod-demo.lucianodlf.com.ar
+
+ok   200 /
+ok   200 /settings/
+ok   200 /settings
+ok   200 /manifest.webmanifest
+ok   200 /sw.js
+ok   404 /no-existe/
+Headers de seguridad:
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+strict-transport-security: max-age=31536000
+{"version":"e89f538-dirty"}
+```
+>cm manual tambien funciona
+> resp: Anotado: la demo queda validada de punta a punta; falta el paso 6.
 
 Después probá a mano: crear, editar y buscar con `Ctrl+K`; cambiar el tema; recargar en `/settings/` sin 404; instalar como app (PWA) y abrirla sin conexión.
 
