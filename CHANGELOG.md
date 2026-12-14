@@ -33,9 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **deps:** add @lezer/highlight as direct dependency ([b849c46](https://github.com/lucianodlf/minguitod/commit/b849c467059b1faae8cb056289bbd8d026235eb2))
 * **infra:** actualizar documentación sobre flujo de releases y deploy ([484387c](https://github.com/lucianodlf/minguitod/commit/484387cf2378819dbfa5f321368a0304194d1d44))
 
-## [Unreleased]
+## Historial previo a v0.2.0
 
-Historial previo a la primera versión publicada. A partir del primer release, [release-please](https://github.com/googleapis/release-please) agrega las secciones por versión sobre este archivo.
+Cambios anteriores al primer release, escritos a mano. Desde v0.2.0, [release-please](https://github.com/googleapis/release-please) agrega las secciones por versión arriba de esta.
 
 ### Added
 

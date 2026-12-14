@@ -87,7 +87,7 @@ Setup del Agent Toolkit siguiendo `https://raw.githubusercontent.com/aws/agent-t
 
 **Pendiente**
 - **Reiniciar Claude Code:** el `aws-mcp` de esa sesión seguía con credenciales viejas. Hasta entonces se usó el CLI.
-- **Root:** el perfil autentica como `arn:aws:iam::088912425790:root`. Conviene crear un usuario IAM o de Identity Center antes de operar.
+- **Root:** el perfil autentica como `arn:aws:iam::<AWS_ACCOUNT_ID>:root`. Conviene crear un usuario IAM o de Identity Center antes de operar.
 - **PATH:** sigue sin persistirse en `~/.zshrc`, porque el sistema bloqueó la edición.
 - **`aws-mcp` duplicado:** la entrada nueva de `~/.claude.json` convive con la del plugin `aws-core`. Tras reiniciar, `claude mcp list` mostrará si hay conflicto.
 
@@ -109,4 +109,4 @@ Setup del Agent Toolkit siguiendo `https://raw.githubusercontent.com/aws/agent-t
 5. Reintentar C1: `aws route53 list-hosted-zones` y la zona `lucianodlf.com.ar` (antes falló con `OptInRequired`; `aws account list-regions` sí funcionó).
 6. Si todo anda, borrar los backups `~/.claude.json.bak-aws-setup` y `~/.gemini/settings.json.bak-aws-setup`.
 
-**Intención para la próxima sesión (solo registro, sin acciones tomadas):** el usuario está aprendiendo AWS y no tiene claro cómo continuar. Necesita ayuda para aclarar el tipo de registro de la cuenta (experiencia nueva con proyecto vs avanzada) y cómo administrar usuarios, proyectos e IAM. Hoy se autentica como root (`arn:aws:iam::088912425790:root`); conviene definir con él un usuario o rol de trabajo antes de operar.
+**Intención para la próxima sesión (solo registro, sin acciones tomadas):** el usuario está aprendiendo AWS y no tiene claro cómo continuar. Necesita ayuda para aclarar el tipo de registro de la cuenta (experiencia nueva con proyecto vs avanzada) y cómo administrar usuarios, proyectos e IAM. Hoy se autentica como root (`arn:aws:iam::<AWS_ACCOUNT_ID>:root`); conviene definir con él un usuario o rol de trabajo antes de operar.

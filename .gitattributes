@@ -1,0 +1,8 @@
+# Anonimiza IDs de AWS al commitear (ver scripts/anon-filter.sh). Sin el filtro configurado, git lo ignora.
+*.md   filter=anon
+*.json filter=anon
+*.ts   filter=anon
+*.yml  filter=anon
+*.yaml filter=anon
+*.sh   filter=anon
+*.toml filter=anon

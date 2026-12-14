@@ -104,13 +104,13 @@ No crea ningún usuario IAM ni access keys. Solo agrega configuración local en 
 
 ```ini
 [sso-session lucianodlf]          # dónde y cómo autenticarse
-sso_start_url = https://d-906668e4ce.awsapps.com/start
+sso_start_url = https://<AWS_IDENTITY_STORE_ID>.awsapps.com/start
 sso_region = us-east-1
 sso_registration_scopes = sso:account:access
 
 [profile minguitod]               # qué cuenta y rol usar
 sso_session = lucianodlf
-sso_account_id = 088912425790
+sso_account_id = <AWS_ACCOUNT_ID>
 sso_role_name = AdministratorAccess
 ```
 

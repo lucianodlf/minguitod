@@ -2,6 +2,8 @@
 
 Guía paso a paso para publicar MinguitoD en `https://minguitod-demo.lucianodlf.com.ar`. Todo lo que toca la cuenta de AWS, Cloudflare o la configuración de GitHub lo ejecutás vos; el repo trae el código de infraestructura (`infra/`), los scripts y los workflows listos.
 
+Los IDs de la cuenta en esta guía se publican como marcadores (`<AWS_ACCOUNT_ID>`, `<AWS_ORG_ID>`...): reemplazalos por los tuyos. Cómo se anonimizan: `scripts/anon-filter.sh`.
+
 Decisiones y fundamentos: `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` y planes de `006` y `007`.
 
 ## Qué se crea
@@ -24,7 +26,7 @@ Lo que **no** se crea: Lambda, DynamoDB, Cognito (diferidos, ver `docs/backend-a
 
 ## Paso 0 — Cuenta y plan
 
-Se usa **solo la cuenta clásica `088912425790`** (`lucianodlf-main`, registro "advanced", management account de la organización `o-lcmpsn9fci`). La "experiencia nueva" de AWS (proyectos en `settings.aws.com`, login con Builder ID) no admite root, IAM ni Identity Center y no se usa.
+Se usa **solo la cuenta clásica `<AWS_ACCOUNT_ID>`** (`<AWS_ACCOUNT_ALIAS>`, registro "advanced", management account de la organización `<AWS_ORG_ID>`). La "experiencia nueva" de AWS (proyectos en `settings.aws.com`, login con Builder ID) no admite root, IAM ni Identity Center y no se usa.
 
 La cuenta está en **Paid plan**, con este criterio:
 
@@ -46,14 +48,14 @@ Hoy el perfil autentica como `root`. La organización ya existe con todas las fe
    - **Primary Region** `us-east-1`: no se puede cambiar después.
    - **Permission sets** habilitados: no se pueden deshabilitar, y es lo que se necesita.
    - Sin regiones adicionales: se pueden agregar después (requieren customer managed key, con costo).
-3. Users → Add user (tu email) → Permission sets → `AdministratorAccess` (podés achicarlo después, por ejemplo con `PowerUserAccess` para el día a día) → asignarlo a la cuenta `088912425790`.
+3. Users → Add user (tu email) → Permission sets → `AdministratorAccess` (podés achicarlo después, por ejemplo con `PowerUserAccess` para el día a día) → asignarlo a la cuenta `<AWS_ACCOUNT_ID>`.
 4. En la terminal:
 
 ```bash
 aws configure sso --profile minguitod
 ```
 >cm Me pide ingresar una url. que deberia poner?
-> resp: La AWS access portal URL. Tu instancia tiene el identity store `d-906668e4ce`, así que la URL por defecto es `https://d-906668e4ce.awsapps.com/start`; confirmala en la consola de Identity Center → Settings ("AWS access portal URL"). Después: SSO region `us-east-1`, scopes `sso:account:access` (Enter), autorizás en el navegador, elegís la cuenta `088912425790` y el rol `AdministratorAccess`, region por defecto `us-east-1`. Detalle en `docs/aws-cuenta-e-identidad.md` sección 4.
+> resp: La AWS access portal URL. Tu instancia tiene el identity store `<AWS_IDENTITY_STORE_ID>`, así que la URL por defecto es `https://<AWS_IDENTITY_STORE_ID>.awsapps.com/start`; confirmala en la consola de Identity Center → Settings ("AWS access portal URL"). Después: SSO region `us-east-1`, scopes `sso:account:access` (Enter), autorizás en el navegador, elegís la cuenta `<AWS_ACCOUNT_ID>` y el rol `AdministratorAccess`, region por defecto `us-east-1`. Detalle en `docs/aws-cuenta-e-identidad.md` sección 4.
 ```
 MinguitoD on  main [!⇡] via  v22.13.0 took 1m10s
 ❯ aws configure sso --profile minguitod
@@ -88,9 +90,9 @@ Muestra la identidad (avisa si es root), si ya existe un proveedor OIDC de GitHu
 ```bash
  ./infra/scripts/00-preflight.sh
 ==> Identidad del perfil 'minguitod'
-    arn:aws:sts::088912425790:assumed-role/AWSReservedSSO_AdministratorAccess_e33165ae1da33fff/lucianodlf
+    arn:aws:sts::<AWS_ACCOUNT_ID>:assumed-role/AWSReservedSSO_AdministratorAccess_<AWS_SSO_ROLE_SUFFIX>/lucianodlf
 ==> Cuenta y región
-    cuenta: 088912425790  región: us-east-1
+    cuenta: <AWS_ACCOUNT_ID>  región: us-east-1
 ==> Proveedor OIDC de GitHub existente (AWS admite uno por URL)
     No existe: el stack lo crea.
 ==> Bootstrap de CDK en us-east-1
@@ -109,7 +111,7 @@ Muestra la identidad (avisa si es root), si ya existe un proveedor OIDC de GitHu
 >cm salida:
 ```bash
  ./infra/scripts/01-bootstrap.sh 
-Se va a crear el stack CDKToolkit en aws://088912425790/us-east-1. ¿Continuar? [s/N] s
+Se va a crear el stack CDKToolkit en aws://<AWS_ACCOUNT_ID>/us-east-1. ¿Continuar? [s/N] s
 Lockfile is up to date, resolution step is skipped
 Packages: +297
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -143,7 +145,7 @@ devDependencies:
 Done in 2.9s using pnpm v10.30.2
 
 > minguitod-infra@0.1.0 cdk /home/rafiki/Projects/MinguitoD/infra
-> cdk bootstrap aws://088912425790/us-east-1
+> cdk bootstrap aws://<AWS_ACCOUNT_ID>/us-east-1
 
 npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 npm warn Unknown env config "npm-globalconfig". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
@@ -153,12 +155,12 @@ npm notice New minor version of npm available! 11.18.0 -> 11.21.3
 npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
 npm notice To update run: npm install -g npm@11.21.3
 npm notice
- ⏳  Bootstrapping environment aws://088912425790/us-east-1...
+ ⏳  Bootstrapping environment aws://<AWS_ACCOUNT_ID>/us-east-1...
 Trusted accounts for deployment: (none)
 Trusted accounts for lookup: (none)
 Using default execution policy of 'arn:aws:iam::aws:policy/AdministratorAccess'. Pass '--cloudformation-execution-policies' to customize.
 CDKToolkit: creating CloudFormation changeset...
-✅  Environment aws://088912425790/us-east-1 bootstrapped.
+✅  Environment aws://<AWS_ACCOUNT_ID>/us-east-1 bootstrapped.
 ****************************************************
 *** Newer version of CDK is available [2.1150.0] ***
 *** Upgrade recommended (npm install -g aws-cdk) ***
@@ -220,8 +222,8 @@ Primer deploy del sitio (build + `s3 sync` + invalidación):
 ```bash
 ./infra/scripts/04-publish-site.sh
 ```
->cm Complete el publish, quedo en espera mostrando E1J9DXBVQBVZ9P (esto lo devulve amazon? como puedo verificar en la consola de amazon?)
-> resp: No: `E1J9DXBVQBVZ9P` es el ID de la distribución de CloudFront (output `DistributionId`), y aparece en la confirmación `Publicar ... e invalidar E1J9DXBVQBVZ9P? [s/N]`, que espera tu respuesta. El ID de la invalidación es otro y lo imprime la última línea del script después de confirmar. En la consola: CloudFront → Distributions → `E1J9DXBVQBVZ9P` → pestaña **Invalidations** (`In progress` / `Completed`). Por CLI: `aws cloudfront list-invalidations --distribution-id E1J9DXBVQBVZ9P --profile minguitod`, o `aws cloudfront wait invalidation-completed --distribution-id E1J9DXBVQBVZ9P --id <InvalidationId> --profile minguitod`.
+>cm Complete el publish, quedo en espera mostrando <AWS_CLOUDFRONT_DISTRIBUTION_ID> (esto lo devulve amazon? como puedo verificar en la consola de amazon?)
+> resp: No: `<AWS_CLOUDFRONT_DISTRIBUTION_ID>` es el ID de la distribución de CloudFront (output `DistributionId`), y aparece en la confirmación `Publicar ... e invalidar <AWS_CLOUDFRONT_DISTRIBUTION_ID>? [s/N]`, que espera tu respuesta. El ID de la invalidación es otro y lo imprime la última línea del script después de confirmar. En la consola: CloudFront → Distributions → `<AWS_CLOUDFRONT_DISTRIBUTION_ID>` → pestaña **Invalidations** (`In progress` / `Completed`). Por CLI: `aws cloudfront list-invalidations --distribution-id <AWS_CLOUDFRONT_DISTRIBUTION_ID> --profile minguitod`, o `aws cloudfront wait invalidation-completed --distribution-id <AWS_CLOUDFRONT_DISTRIBUTION_ID> --id <InvalidationId> --profile minguitod`.
 
 Verificación (no necesita credenciales):
 

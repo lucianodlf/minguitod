@@ -60,8 +60,8 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 ### F4: Decisión de cuenta (C3)
 - [x] P4.1 `.agents/working-progress/knowledge/decisions.md` -- registrar Paid plan sí o no con fecha, según P3.1 y lo que decida el usuario al cierre
 >cm Ya esta en Paid plan
-> resp: Anotado para P4.1 una vez confirmado que es la cuenta clásica `088912425790` (`lucianodlf-main`), no la de la experiencia nueva.
-> resp: Confirmado (2026-12-11): `088912425790` es la management account de `o-lcmpsn9fci` y la única cuenta de la organización. Registrado en `decisions.md`.
+> resp: Anotado para P4.1 una vez confirmado que es la cuenta clásica `<AWS_ACCOUNT_ID>` (`<AWS_ACCOUNT_ALIAS>`), no la de la experiencia nueva.
+> resp: Confirmado (2026-12-11): `<AWS_ACCOUNT_ID>` es la management account de `<AWS_ORG_ID>` y la única cuenta de la organización. Registrado en `decisions.md`.
 - [ ] P4.2 Solo si queda en Paid plan: suscribir la distribución al plan flat-rate Free desde la consola de CloudFront y anotarlo
 
 ## Verificación
@@ -79,7 +79,7 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - 2026-12-13: paso 1 de `docs/deploy-aws.md` agrega qué credenciales usar en el login del portal y la verificación con `aws sts get-caller-identity`; la explicación de `aws configure sso`, del perfil y de las opciones de skills y MCP quedó en `docs/aws-cuenta-e-identidad.md` sección 4. Identity Center y el perfil `minguitod` ya funcionan (paso 1 hecho); se instalaron 28 skills y el MCP `aws-mcp` ofrecidos por la CLI (decisiones en `.agents/working-progress/knowledge/decisions.md`). Pendiente del usuario: el MCP del proyecto apunta al perfil root `lucianodlf`.
 
 - 2026-12-13: primer deploy de `MinguitodSite` hecho (`CREATE_COMPLETE`, 8 recursos incluido `MonthlyBudget` `minguitod-monthly`). El stack sumó el output `CertificateArn` (el plan decía 4 outputs). `infra/scripts/02-deploy-infra.sh` ya no usa `--outputs-file` de CDK, que dejaba `infra/cdk-outputs.json` en `{}` en un run sin cambios: ahora escribe los outputs con `aws cloudformation describe-stacks`. `docs/deploy-aws.md` paso 4 aclara que el CNAME de validación se crea a mano, que el registro A convive hasta el paso 5 y cómo seguir el estado del certificado. Impacto: ninguno en el alcance. Pendiente: V5 (`describe-budgets` no corrido), P3.4 (CNAME final; el registro A ya se borró), P3.5, P3.6, P4.2.
-- 2026-12-14: P3.4, P3.5, V7 y V8 hechos. CNAME `minguitod-demo` creado (DNS-only), `04-publish-site.sh` publicó y dejó la invalidación `E1J9DXBVQBVZ9P`; `05-verify.sh` dio 200 en `/`, `/settings/`, `/settings`, `/manifest.webmanifest` y `/sw.js`, 404 en `/no-existe/` y los tres headers de seguridad; el usuario probó el sitio a mano. Next quedó en 16.5.1 antes del publish (`e89f538`). `docs/deploy-aws.md` pasos 4 y 5 responden las dudas del usuario sobre la invalidación. Impacto: ninguno en el alcance. Pendiente: P3.6, P4.2, V1, V4, V5, V6; el paso 6 de deploy-aws es de [007].
+- 2026-12-14: P3.4, P3.5, V7 y V8 hechos. CNAME `minguitod-demo` creado (DNS-only), `04-publish-site.sh` publicó y dejó la invalidación `<AWS_CLOUDFRONT_DISTRIBUTION_ID>`; `05-verify.sh` dio 200 en `/`, `/settings/`, `/settings`, `/manifest.webmanifest` y `/sw.js`, 404 en `/no-existe/` y los tres headers de seguridad; el usuario probó el sitio a mano. Next quedó en 16.5.1 antes del publish (`e89f538`). `docs/deploy-aws.md` pasos 4 y 5 responden las dudas del usuario sobre la invalidación. Impacto: ninguno en el alcance. Pendiente: P3.6, P4.2, V1, V4, V5, V6; el paso 6 de deploy-aws es de [007].
 
 ## Referencias
 - [002] `.agents/working-progress/items/_done/002-research-stack-deploy-aws/research.md` (secciones Frameworks e IaC, Aclaraciones del usuario)

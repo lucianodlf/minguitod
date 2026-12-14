@@ -1,0 +1,9 @@
+# Reglas por defecto + IDs de cuenta AWS, que se publican anonimizados (ver scripts/anon-filter.sh).
+[extend]
+useDefault = true
+
+[[rules]]
+id = "aws-account-id"
+description = "ID de cuenta AWS en un ARN o en aws://"
+regex = '''(?:arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:|aws://)(\d{12})'''
+secretGroup = 1

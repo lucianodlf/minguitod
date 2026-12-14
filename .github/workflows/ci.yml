@@ -14,6 +14,19 @@ permissions:
   contents: read
 
 jobs:
+  gitleaks:
+    name: Secretos (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Escanea solo los commits del push o del PR; usa .gitleaks.toml. Sin licencia: el repo es de una cuenta personal.
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   validate:
     name: Lint, Typecheck, Test & Build
     runs-on: ubuntu-latest
