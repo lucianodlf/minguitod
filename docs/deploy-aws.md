@@ -257,17 +257,11 @@ Después probá a mano: crear, editar y buscar con `Ctrl+K`; cambiar el tema; re
 AWS_PROFILE=minguitod ./infra/scripts/github-setup.sh
 ```
 
-Imprime los comandos `gh` para crear el environment `production` y sus variables (`AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`). No hay secretos: el rol se asume por OIDC y solo acepta tokens de `repo:nvironment:production` (formato inmutable del `sub`, que usa este repo).
+Imprime los comandos `gh` para crear el environment `production` y sus variables (`AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`). No hay secretos: el rol se asume por OIDC y solo acepta tokens de `repo:lucianodlf@25226996/minguitod@1437745830:environment:production` (formato inmutable del `sub`, que usa este repo).
 
 Además, en GitHub → Settings → Actions → General: **Allow GitHub Actions to create and approve pull requests** (release-please abre el PR de release).
 
-Flujo resultante:
-
-1. Merge a `main` con commits `feat:` / `fix:` → release-please abre o actualiza el PR "chore(main): release x.y.z".
-2. Merge de ese PR → tag `vX.Y.Z`, GitHub Release, `CHANGELOG.md` y el job `deploy` del mismo run publica en S3 e invalida CloudFront.
-3. Redeploy manual: Actions → Deploy → Run workflow (tag opcional).
-
-`release.yml` no hace nada hasta que exista la variable de repo `RELEASES_ENABLED=true`; `deploy.yml` falla con un mensaje claro si faltan las variables del environment.
+Con eso queda el flujo de releases y deploy automático (commits convencionales, PR de release, tag, deploy, redeploy manual, interruptor `RELEASES_ENABLED`): ver [`releases.md`](./releases.md).
 
 ## Desarmar todo
 

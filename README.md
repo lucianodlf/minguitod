@@ -65,6 +65,10 @@ pnpm test         # Jest
 
 Infra (`cd infra`): `pnpm test`, `pnpm synth`. Deploy: [`docs/deploy-aws.md`](./docs/deploy-aws.md).
 
+## Releases y deploy
+
+Commits convencionales (`feat:`, `fix:`, ...) a `main` hacen que [release-please](https://github.com/googleapis/release-please) mantenga un PR de release; al mergearlo se crea el tag `vX.Y.Z`, la GitHub Release y el `CHANGELOG.md`, y el mismo run publica el sitio en S3 + CloudFront por OIDC. Redeploy o rollback a mano: `gh workflow run deploy.yml -f tag=vX.Y.Z`. Flujo completo, variables y verificación: [`docs/releases.md`](./docs/releases.md); infra y configuración inicial: [`docs/deploy-aws.md`](./docs/deploy-aws.md).
+
 ## Atajos
 
 | Atajo | Acción |
@@ -87,7 +91,7 @@ src/
 │   └── ui/              # shadcn/ui
 └── lib/                 # types, db, store, notes, tags, links, tasks, merge, transfer, search, markdown
 infra/                   # AWS CDK (stack MinguitodSite) + scripts de deploy
-docs/                    # ROADMAP, deploy-aws, backend-aws, assets
+docs/                    # ROADMAP, releases, deploy-aws, backend-aws, assets
 DESIGN.md · PRODUCT.md   # sistema de diseño y producto
 ```
 

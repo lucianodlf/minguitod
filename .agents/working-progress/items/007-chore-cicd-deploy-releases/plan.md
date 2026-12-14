@@ -46,11 +46,11 @@ CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + Cl
 - [x] P3.1 `.github/workflows/deploy.yml` -- `workflow_call` (input `tag`) y `workflow_dispatch` (input `tag` opcional, default el último tag); `environment: production`; `concurrency` sin cancelar; checkout del tag, install, `pnpm build`, `echo '{"version":"<tag>"}' > out/version.json`
 - [x] P3.2 `.github/workflows/deploy.yml` -- `aws-actions/configure-aws-credentials` v6.3.0 con `role-to-assume: ${{ vars.AWS_ROLE_ARN }}`; `aws s3 sync out/ s3://${{ vars.S3_BUCKET }} --delete`; `aws cloudfront create-invalidation --paths '/*'` -- `/*` cuenta como una sola ruta de invalidación
 - [x] P3.3 Manual (usuario): crear environment `production` con variables `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID` (outputs del stack de [006]); confirmar que la condición `sub` del rol de [006] acepta `environment:production`
-- [ ] P3.4 `README.md` -- sección corta de releases y deploy (flujo, variables, `workflow_dispatch` para redeploy)
+- [x] P3.4 `README.md` -- sección corta de releases y deploy (flujo, variables, `workflow_dispatch` para redeploy)
 
 ## Verificación
 - [x] V1 Local: `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` -- esperado: exit 0 (CI que reproduce los workflows)
-- [ ] V2 `actionlint` sobre `.github/workflows/` (vía `pnpm dlx` o binario, si está disponible) -- esperado: sin errores
+- [x] V2 `actionlint` sobre `.github/workflows/` (vía `pnpm dlx` o binario, si está disponible) -- esperado: sin errores
 - [x] V3 `grep -rnE 'uses: [^@]+@v[0-9]' .github/workflows/` -- esperado: sin resultados (todo fijado por SHA)
 - [x] V4 PR a `main` con estos cambios -- esperado: job CI verde en `gh pr checks` (cubre C1)
 - [ ] V5 Tras mergear un `feat`: release-please abre el PR de release; al mergearlo, `gh release view vX.Y.Z` existe, `CHANGELOG.md` tiene la entrada y `git cat-file -t vX.Y.Z` informa el tipo de tag (cubre C2; ver Q1)
@@ -60,6 +60,8 @@ CI actualizado, release-please generando `vX.Y.Z` y deploy automático a S3 + Cl
 
 ## Desvíos
 - 2026-12-14: el repo usa `sub` inmutable (`use_immutable_subject: true`), así que la condición del rol de [006] no coincidía y el run `49318901490` falló en `AssumeRoleWithWebIdentity`. `githubRepo` pasa a `lucianodlf@25226996/minguitod@1437745830` en `infra/cdk.json`, el default de `infra/lib/site-stack.ts` y el test. Impacto: P3.3 requiere redeploy de la infra.
+
+- 2026-12-14: P3.4 queda repartido: sección corta en `README.md` ("Releases y deploy") con enlace a `docs/releases.md` (flujo completo, nuevo) y `docs/deploy-aws.md` (infra y configuración inicial), para no duplicar. V2 con `actionlint` v1.7.12 instalado con `go install` en `~/.local/bin`: sin errores.
 
 ## Preguntas abiertas
 - Q1: release-please crea el tag a través de la API de releases de GitHub; creo (sin verificar) que queda liviano, no anotado, y C2 pide anotado. Aceptar el tag de release-please y ajustar C2 / agregar un paso que recree el tag anotado tras la release. Recomendada: aceptar y ajustar C2, porque recrear el tag agrega permisos de escritura y un paso frágil sin beneficio práctico; se decide con el resultado de V5.
