@@ -20,6 +20,7 @@ closed:
 
 ## Contexto
 Opcional. El deploy estático no usa contenedores; una imagen permite self-hosting y muestra empaquetado en el portfolio. Se publica en GitHub Container Registry (GHCR) y no en ECR, porque ECR no tiene cuota Always Free confirmada en [002].
+>cm Confirmado que ECR no tiene Alway Free.
 
 ## Criterios de aceptación
 - [ ] C1 `Dockerfile` multi-stage (build con pnpm, servido por un servidor estático liviano) y `.dockerignore`.
