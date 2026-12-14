@@ -49,4 +49,4 @@ Veredicto: verified | partial | failed
 
 ## Avance (2026-11-05, desde [009])
 - F1 hecha (acciones por SHA verificados con `git ls-remote`, Dependabot). F2/F3: `release.yml`, `deploy.yml`, `release-please-config.json` y manifest escritos; desactivados hasta `RELEASES_ENABLED=true` y variables del environment `production`.
-- Pendiente usuario: P2.5, P3.3 (ver `infra/scripts/github-setup.sh`) y V4-V8. V2 (actionlint) no ejecutado.
+- Pendiente usuario: P2.5, P3.3 (ver `infra/scripts/github-setup.sh`) y V4-V8. V2 (actionlint) no ejecutado en ese momento; hecho el 2026-12-14 sin errores (ver `plan.md`).

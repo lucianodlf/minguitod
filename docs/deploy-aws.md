@@ -280,4 +280,4 @@ Y borrá los dos CNAME en Cloudflare.
 - **`OptInRequired`** en Route 53 / EC2: la cuenta no terminó el registro. No afecta a este stack (no usa Route 53), pero completalo antes del paso 3.
 - **El deploy queda colgado en `SiteCertificate`**: falta el CNAME de validación o está proxyado (nube naranja).
 - **403/404 en `/settings`**: verificá que la distribución tenga asociada la función `IndexRewrite` (viewer-request).
-- **CSP**: no se configura Content-Security-Policy porque el script inline de tema de `src/app/layout.tsx` necesitaría un hash. Pendiente en el INBOX.
+- **CSP**: no se configura Content-Security-Policy porque el script inline de tema de `src/app/layout.tsx` necesitaría un hash. Pendiente en el ítem [010] (`.agents/working-progress/items/010-chore-csp-script-tema.md`).

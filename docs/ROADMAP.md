@@ -29,7 +29,19 @@ Registro de mejoras futuras y decisiones pendientes. Agregar ítems cuando surja
 - [ ] Tests de componentes React (NoteCard y SearchModal hechos; falta NoteEditor con mock de CodeMirror)
 - [x] CI/CD con GitHub Actions (ver `.agents/working-progress/knowledge/research-ci-cd-github-actions.md`)
 - [ ] Deploy en AWS (infra y scripts listos en `infra/`, ejecutar según `docs/deploy-aws.md`)
-- [ ] Content-Security-Policy con hash del script de tema
+- [ ] Content-Security-Policy con hash del script de tema (ítem [010])
+
+## Ideas sin validar
+
+Venían del INBOX (ROADMAP generalista de otro agente). Ninguna está confirmada; pasar a ítem solo si se decide.
+
+- [ ] Focus mode
+- [ ] Historial de versiones de notas
+- [ ] Encriptación de notas
+- [ ] Asistente IA
+- [ ] Colaboración
+- [ ] Extensión de navegador
+- [ ] App nativa (móvil o escritorio)
 
 ---
 
@@ -46,4 +58,4 @@ Registro de mejoras futuras y decisiones pendientes. Agregar ítems cuando surja
 
 ---
 
-*Actualizado: 2026-11-05*
+*Actualizado: 2026-12-14*
