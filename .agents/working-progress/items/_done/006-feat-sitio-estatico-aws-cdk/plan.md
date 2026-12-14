@@ -62,15 +62,15 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 >cm Ya esta en Paid plan
 > resp: Anotado para P4.1 una vez confirmado que es la cuenta clásica `<AWS_ACCOUNT_ID>` (`<AWS_ACCOUNT_ALIAS>`), no la de la experiencia nueva.
 > resp: Confirmado (2026-12-11): `<AWS_ACCOUNT_ID>` es la management account de `<AWS_ORG_ID>` y la única cuenta de la organización. Registrado en `decisions.md`.
-- [ ] P4.2 Solo si queda en Paid plan: suscribir la distribución al plan flat-rate Free desde la consola de CloudFront y anotarlo
+- [x] P4.2 (descartado 2026-12-14, queda en `docs/ROADMAP.md` como opcional) Solo si queda en Paid plan: suscribir la distribución al plan flat-rate Free desde la consola de CloudFront y anotarlo -- el plan exige una web ACL de WAF asociada mientras dure; al terminar correr `cdk diff` en `infra/` y, si propone quitar la web ACL, declararla en el stack (`webAclId`) antes del próximo deploy de [007]
 
 ## Verificación
 - [x] V1 `pnpm lint && pnpm typecheck && pnpm test:ci && pnpm build` en la raíz -- esperado: exit 0, `out/settings/index.html` existe (cubre que la app siga verde)
 - [x] V2 `cd infra && pnpm test && pnpm cdk synth` -- esperado: tests pasan y synth sin errores (cubre C1)
 - [x] V3 `pnpm cdk deploy` -- esperado: `UPDATE_COMPLETE` o `CREATE_COMPLETE` con los 4 outputs (cubre C1)
-- [ ] V4 `aws s3api get-public-access-block --bucket <bucket>` -- esperado: los cuatro flags en `true`; `curl -I https://<bucket>.s3.amazonaws.com/index.html` -> 403 (cubre C1)
-- [ ] V5 `aws budgets describe-budgets --account-id <cuenta>` y `describe-notifications-for-budget` -- esperado: presupuesto de 1 USD con suscriptor email (cubre C2). Pendiente manual (usuario): confirmar en la consola que el Budget está activo y que el email es el correcto
-- [ ] V6 Chequeo: `decisions.md` tiene la línea de Paid plan con fecha y, si aplica, la distribución figura en el plan flat-rate (cubre C3)
+- [x] V4 `aws s3api get-public-access-block --bucket <bucket>` -- esperado: los cuatro flags en `true`; `curl -I https://<bucket>.s3.amazonaws.com/index.html` -> 403 (cubre C1)
+- [x] V5 `aws budgets describe-budgets --account-id <cuenta>` y `describe-notifications-for-budget` -- esperado: presupuesto de 1 USD con suscriptor email (cubre C2). Pendiente manual (usuario): confirmar en la consola que el Budget está activo y que el email es el correcto
+- [x] V6 Chequeo: `decisions.md` tiene la línea de Paid plan con fecha y, si aplica, la distribución figura en el plan flat-rate (cubre C3)
 - [x] V7 `curl -sI https://minguitod-demo.lucianodlf.com.ar/` y `.../settings` -- esperado: 200, certificado válido, headers `strict-transport-security` y `x-content-type-options` (cubre C4)
 - [x] V8 Pendiente manual (usuario), en el navegador sobre la URL final: crear, editar y buscar con Ctrl+K una nota; cambiar el tema; recargar en `/settings/` sin 404 (cubre C4)
 
@@ -89,4 +89,6 @@ Dejar `https://minguitod-demo.lucianodlf.com.ar` sirviendo el export estático d
 - Tipos de KMS key y costos: https://docs.aws.amazon.com/kms/latest/developerguide/concepts.md (2026-12-11)
 - Cerrar la experiencia nueva y Builder ID: https://docs.aws.amazon.com/accounts/latest/reference/close-account-new-experience.html (2026-12-11)
 - Sesiones múltiples en la consola: https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/multisession.html (2026-12-11)
+- Flat-rate Free de CloudFront (compatibilidad con Functions sin network calls, response headers policy administrada y OAC; pegado por el usuario 2026-12-14, sin verificar por el agente): https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html, https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ecommerce-security-checklist.html, https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/helper-functions-network-calls.html, https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html (dominio propio con ACM en Free; el plan permite un apex por plan y un subdominio como `minguitod-demo.lucianodlf.com.ar` no consume otro: respuesta del asistente de AWS pegada por el usuario 2026-12-14, sin verificar por el agente)
+- Suscribir y cancelar el plan Free (consola, sin compromiso mínimo documentado, exige web ACL de WAF asociada; respuesta del asistente de AWS pegada por el usuario 2026-12-14, sin verificar por el agente): https://docs.aws.amazon.com/PricingPlanManager/latest/UserGuide/plan-management.html, https://docs.aws.amazon.com/waf/latest/developerguide/cloudfront-features.html
 - Guía de aprendizaje con todas las fuentes: `docs/aws-cuenta-e-identidad.md`. Adicionales: https://docs.aws.amazon.com/singlesignon/latest/userguide/howtopermrelaystate.md, https://docs.aws.amazon.com/singlesignon/latest/userguide/howtosessionduration.md, https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html, https://docs.aws.amazon.com/accounts/latest/reference/close-project.html, https://docs.aws.amazon.com/accounts/latest/reference/manage-payment-method.html, https://docs.aws.amazon.com/accounts/latest/reference/use-aws-settings.html (2026-12-11)

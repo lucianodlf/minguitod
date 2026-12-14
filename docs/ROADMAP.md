@@ -30,6 +30,7 @@ Registro de mejoras futuras y decisiones pendientes. Agregar ítems cuando surja
 - [x] CI/CD con GitHub Actions (ver `.agents/working-progress/knowledge/research-ci-cd-github-actions.md`)
 - [ ] Deploy en AWS (infra y scripts listos en `infra/`, ejecutar según `docs/deploy-aws.md`)
 - [ ] Content-Security-Policy con hash del script de tema (ítem [010])
+- [ ] Opcional: suscribir la distribución de CloudFront al plan flat-rate Free (USD 0, 1M requests y 100 GB, sin cargos por exceso) si el modo actual basado en Budget da problemas. Se descartó en [006] porque el demo no alcanza los límites. Antes de hacerlo: exige una web ACL de WAF asociada, que queda fuera del stack y puede aparecer como deriva en `cdk diff` (declararla con `webAclId`). Detalle y fuentes en `.agents/working-progress/items/006-feat-sitio-estatico-aws-cdk/plan.md` (Referencias).
 
 ## Ideas sin validar
 

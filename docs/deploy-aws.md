@@ -32,7 +32,7 @@ La cuenta está en **Paid plan**, con este criterio:
 
 - Prioridad: quedarse dentro de los servicios Always Free (S3, CloudFront, ACM, IAM, Budgets).
 - Limitar el gasto antes que mantener la demo: si el Budget avisa un cargo, se desactivan recursos (deshabilitar la distribución o correr "Desarmar todo") en lugar de pagar.
-- En Paid plan el Budget de USD 1 **solo alerta**, no frena el gasto. La protección fuerte es suscribir la distribución al plan flat-rate Free de CloudFront después del paso 4 (P4.2 de [006]); leer en ese momento qué pasa al superar sus límites.
+- En Paid plan el Budget de USD 1 **solo alerta**, no frena el gasto. Para un tope duro de gasto existe el plan flat-rate Free de CloudFront, que no se usa en este demo: queda como ítem opcional en `docs/ROADMAP.md` (sección Infraestructura).
 
 Decisión registrada en `.agents/working-progress/knowledge/decisions.md` (criterio C3 de [006]).
 
