@@ -2,7 +2,7 @@
 id: "005"
 title: Herramientas de agentes del proyecto (AWS, Cloudflare, Next, Vercel)
 type: chore
-status: verify          # backlog | todo | doing | verify | done | blocked | dropped
+status: done            # backlog | todo | doing | verify | done | blocked | dropped
 priority: alta          # alta | media | baja (la asigna el agente, ver `wp conv items`)
 size: S                 # S = 1 sesión | M = 2-3 | L = épica
 parent: "003"
@@ -12,8 +12,8 @@ ref: []
 sessions: 0             # sesiones reales; lo suma /wp-save
 futures:                # fecha del chequeo de futures, o "skip" (solo feat)
 created: 2026-10-28
-updated: 2026-10-28
-closed:
+updated: 2026-12-14
+closed: 2026-12-14
 ---
 
 # [005] Herramientas de agentes del proyecto (AWS, Cloudflare, Next, Vercel)
@@ -30,7 +30,7 @@ El usuario quiere plugins, MCP y skills oficiales instalados solo en este proyec
 6. Tabla de Context7 en `CLAUDE.md`: agregar AWS CDK, Cloudflare docs (`/cloudflare/cloudflare-docs`), better-auth (`/better-auth/better-auth`) e impeccable (`/pbakaus/impeccable`); quitar las que no aplican.
 
 ## Criterios de aceptación
-- [ ] C1 `claude mcp list` muestra `aws-mcp` y los MCP de Cloudflare configurados a nivel proyecto, y responden (listar regiones AWS; consultar la zona `lucianodlf.com.ar`).
+- [x] C1 `claude mcp list` muestra `aws-mcp` y los MCP de Cloudflare configurados a nivel proyecto, y responden (listar regiones AWS; consultar la zona `lucianodlf.com.ar`).
 >cm El proceso no se completo adecuadamente porque falto instalacion de AWS CLI y el setup de Agent Tololkit. se tuvo que realizar al verificar que este punto porque falta en CLI
 > resp: Confirmado. El CLI y el setup del Agent Toolkit se hicieron el 2026-10-29 (ver `## Registro de setup del Agent Toolkit (2026-10-29)` al final de este ítem). C1 sigue abierto: la zona no se pudo consultar por `OptInRequired` (registro de la cuenta incompleto) y quedó un `aws-mcp` duplicado (usuario + plugin) por resolver.
 - [x] C2 Ninguna configuración nueva en `~/.claude/` (todo en `.claude/settings.json` o `.mcp.json` del proyecto).
@@ -46,7 +46,16 @@ Veredicto: partial
 - Pendiente manual (usuario): instalar AWS CLI v2 y correr `aws login` (perfil); en `claude`, aprobar `cloudflare-docs` y autenticar `plugin:cloudflare:cloudflare` con `/mcp`; luego probar C1 (listar regiones, consultar la zona `lucianodlf.com.ar`).
 
 ## Cierre
-<!-- La completa /wp-done: 2-3 líneas, commits, knowledge actualizado, futures. -->
+Se entregó el tooling de agentes del proyecto: plugins `aws-core` y `cloudflare` a nivel proyecto, `cloudflare-docs` en `.mcp.json`, Next 16.4.3 con `AGENTS.md`, skills de Vercel e `impeccable` al día, y la tabla de Context7 y las rules de AWS en `CLAUDE.md`. Cerrado por el usuario con `/wp-done` forzado.
+
+Commits: `af25bd3 chore(wp): actualizar estado y referencias en STATUS.md y referencias.md`, `552a149 chore(wp): agregar ítems de trabajo para limpieza de repo, herramient...`
+Knowledge: nada.
+Futures: nada (chore).
+
+Pendiente al cerrar:
+- `## Verificación` quedó en `partial`: los chequeos manuales de C1 (aprobar `cloudflare-docs`, autenticar `plugin:cloudflare:cloudflare`, listar regiones y consultar la zona `lucianodlf.com.ar`) no se registraron como hechos.
+- C1 está marcado `[x]` por el usuario, pero el hilo `>cm`/`resp:` de C1 sigue diciendo que está abierto.
+- No se pudo comprobar el estado actual de `aws-mcp` en esta sesión (sus herramientas no cargaron).
 
 ## Registro de implementación (2026-10-28)
 
